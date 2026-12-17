@@ -406,18 +406,54 @@ def _keep_ngram_embedding_on_cpu(model) -> None:
             continue
         embedding = module.ngram_embedding
         remove_hook_from_module(embedding, recurse=False)
-        # In EP mode Transformers otherwise leaves this large auxiliary table
-        # replicated on every rank.  Its lookup is inexpensive on CPU and the
-        # result is copied back to the layer's CUDA device below.
+        # In the single-process multi-GPU path the n-gram table (~48 GiB FP8)
+        # does not fit on a GPU, so it is kept on CPU and its lookup runs
+        # there; the result is copied back to the layer's CUDA device.
         embedding.to("cpu")
 
+        # Use the stock class forward (FP8Embedding applies the per-tensor
+        # ``weight_scale``); re-implementing the lookup with F.embedding would
+        # silently return unscaled FP8 values (~5000x too large).
+        original_forward = type(embedding).forward
+
         def cpu_forward(self, input_ids):
-            values = F.embedding(input_ids.to(self.weight.device), self.weight)
+            values = original_forward(self, input_ids.to(self.weight.device))
             return values.to(device=input_ids.device, dtype=torch.bfloat16)
 
         embedding.forward = MethodType(cpu_forward, embedding)
+        _check_ngram_embedding(embedding)
         return
     raise RuntimeError("Could not find Qwen4 PLE n-gram embedding")
+
+
+def _check_ngram_embedding(embedding, samples: int = 16) -> None:
+    """Fail fast if the CPU n-gram lookup does not apply the FP8 scale."""
+    weight = embedding.weight
+    scale = getattr(embedding, "weight_scale", None)
+    if weight.device.type == "meta":
+        raise RuntimeError("n-gram embedding weight is still on the meta device")
+    if scale is None:
+        if weight.dtype == getattr(torch, "float8_e4m3fn", None):
+            raise RuntimeError("FP8 n-gram embedding has no weight_scale")
+        expected_scale = None
+    else:
+        if scale.device.type == "meta":
+            raise RuntimeError("n-gram embedding weight_scale is on the meta device")
+        expected_scale = scale.detach().float().cpu()
+    generator = torch.Generator().manual_seed(0)
+    ids = torch.randint(0, weight.shape[0], (samples,), generator=generator)
+    actual = embedding(ids).float().cpu()
+    expected = weight[ids].float().cpu()
+    if expected_scale is not None:
+        expected = expected * expected_scale
+    denom = expected.abs().max().clamp_min(1e-12)
+    rel = ((actual - expected).abs().max() / denom).item()
+    if not rel <= 1e-2:
+        raise RuntimeError(
+            f"n-gram embedding self-check failed: max relative error {rel:.3g} "
+            f"(weight_scale={None if scale is None else scale.flatten()[:1].tolist()})"
+        )
+    print(f"n-gram embedding self-check passed (max rel err {rel:.2e})", flush=True)
 
 
 def _bridge_qwen4_ple_layer(model) -> None:
