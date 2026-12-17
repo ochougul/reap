@@ -141,7 +141,26 @@ def start_server(model_name, model_args, eval_args, seed, log_file, port):
     """Starts a VLLM server for the specified model."""
 
     num_gpus = torch.cuda.device_count()
-    logger.info("Running on %d GPUs", num_gpus)
+    tensor_parallel_size = int(
+        os.environ.get("REAP_VLLM_TENSOR_PARALLEL_SIZE", num_gpus)
+    )
+    pipeline_parallel_size = int(
+        os.environ.get("REAP_VLLM_PIPELINE_PARALLEL_SIZE", "1")
+    )
+    if tensor_parallel_size < 1 or pipeline_parallel_size < 1:
+        raise ValueError("vLLM tensor/pipeline parallel sizes must be positive")
+    if tensor_parallel_size * pipeline_parallel_size != num_gpus:
+        raise ValueError(
+            "vLLM tensor_parallel_size * pipeline_parallel_size must equal "
+            f"the number of visible GPUs ({num_gpus}); got "
+            f"{tensor_parallel_size} * {pipeline_parallel_size}"
+        )
+    logger.info(
+        "Running on %d GPUs (tensor parallel=%d, pipeline parallel=%d)",
+        num_gpus,
+        tensor_parallel_size,
+        pipeline_parallel_size,
+    )
 
     override_generation_config = {}
     if not eval_args.greedy:
@@ -195,7 +214,9 @@ def start_server(model_name, model_args, eval_args, seed, log_file, port):
         "--gpu-memory-utilization",
         str(gpu_memory_utilization),
         "--tensor-parallel-size",
-        str(num_gpus),
+        str(tensor_parallel_size),
+        "--pipeline-parallel-size",
+        str(pipeline_parallel_size),
         "--seed",
         str(seed),
         "--port",
@@ -222,7 +243,11 @@ def start_server(model_name, model_args, eval_args, seed, log_file, port):
 
     logger.info(f"Starting VLLM OpenAI API server for {model_name} on port {port}")
     logger.info(
-        f"Using {num_gpus} GPUs with {gpu_memory_utilization} memory utilization"
+        "Using %d GPUs (TP=%d, PP=%d) with %s memory utilization",
+        num_gpus,
+        tensor_parallel_size,
+        pipeline_parallel_size,
+        gpu_memory_utilization,
     )
     logger.info(f"Command: {' '.join(server_command)}")
 

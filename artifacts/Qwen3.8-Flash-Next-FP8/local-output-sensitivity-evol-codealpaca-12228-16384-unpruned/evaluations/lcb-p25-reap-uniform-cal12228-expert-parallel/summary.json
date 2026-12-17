@@ -1,0 +1,92 @@
+{
+  "candidate_count": 1,
+  "created_utc": "2026-11-07T17:05:05.679671+00:00",
+  "paired_comparisons": [],
+  "results": [
+    {
+      "checkpoint": "/home/ubuntu/hf_cache/models--Qwen--Qwen3.8-Flash-Next-FP8/snapshots/236dfdf285828023ca3bcd3f37366c58a3469b13",
+      "command": [
+        "/home/ubuntu/ochougul/reap/.venv-eval/bin/python",
+        "/home/ubuntu/ochougul/reap/src/reap/eval.py",
+        "--model-name",
+        "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-reap-uniform-cal12228-expert-parallel/reap-only-uniform-p25-r6144-cal12228/Qwen3.8-Flash-Next-FP8",
+        "--vllm-port",
+        "18341",
+        "--server-log-file-name",
+        "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-reap-uniform-cal12228-expert-parallel/reap-only-uniform-p25-r6144-cal12228/vllm-server.log",
+        "--results-dir",
+        "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-reap-uniform-cal12228-expert-parallel/reap-only-uniform-p25-r6144-cal12228/results",
+        "--seed",
+        "42",
+        "--greedy",
+        "true",
+        "--run-lm-eval",
+        "false",
+        "--run-evalplus",
+        "false",
+        "--run-livecodebench",
+        "true",
+        "--run-math",
+        "false",
+        "--run-wildbench",
+        "false",
+        "--livecodebench-seed",
+        "42",
+        "--livecodebench-temperature",
+        "0.0",
+        "--livecodebench-top-p",
+        "1.0"
+      ],
+      "correct_count": 87,
+      "inference_mode": "native-vllm-expert-parallel-compact",
+      "manifest": "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-reap-uniform-cal12228/allocation_manifest.json",
+      "manifest_sha256": "f00a85a1dd851035b5ac0cfe165e5d86789fd75c03eb3a7a226f0a38773c9842",
+      "output_dir": "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-reap-uniform-cal12228-expert-parallel/reap-only-uniform-p25-r6144-cal12228",
+      "output_sha256": {
+        "eval": "4c56416e43e02935099929ec5c468e65a225674fab2c0cafca50e42511cf1eda",
+        "eval_all": "9beaf7380bab9cf0f916c2715f367c57352aef13ef2e4a4b2e81d7bf789ccc2c",
+        "generation": "2463c670265a12bd2ebd2ec63be3ba444d66ece5afe70348d89b58adb2eaaf34"
+      },
+      "pass_at_1": 0.47802197802197804,
+      "pass_count": 87,
+      "passed_validation": true,
+      "port": 18341,
+      "pruning_fraction": 0.25,
+      "removed_experts": 6144,
+      "return_code": 0,
+      "task_count": 182,
+      "variant": "reap-only-uniform-p25-r6144-cal12228"
+    }
+  ],
+  "runtime_versions": {
+    "datasets": "3.6.0",
+    "python": "3.12.10 (main, May 30 2025, 05:37:37) [Clang 20.1.4 ]",
+    "torch": "2.13.0",
+    "transformers": "5.17.0",
+    "vllm": "0.31.0"
+  },
+  "settings": {
+    "dataset_cache": "/home/ubuntu/.cache/huggingface/datasets/livecodebench___code_generation_lite/release_latest-version_tag=release_latest/0.0.0/4c038560f391c4c05fdf7fd7ae61ae0e6dbd8672f8fe5b95597b78a8dc40a417 (1055 cached rows)",
+    "dataset_release": "release_latest (local cached Arrow files)",
+    "date_window_inclusive": [
+      "2025-01-01",
+      "2025-04-30"
+    ],
+    "execution_timeout_seconds": 120,
+    "greedy": true,
+    "max_tokens": 16384,
+    "offline_cache_only": true,
+    "seed": 42,
+    "task_count": 182,
+    "task_ids_sha256_sorted_newline_joined": "ad8b7e21195710bd04fbe4794013aeddb9be2172e3ee2309dbb0caaa2dea5383",
+    "temperature": 0.0,
+    "thinking_enabled": false,
+    "top_p": 1.0
+  },
+  "source_sha256": {
+    "eval_script": "873627abe750eb1f9c8a25972202bae1514965cb812fb5519fe65b34984aa9b0",
+    "livecodebench_runner": "c5a277c389f22f06d8488ce4f410d3f7966cd91bdcc6ad479f04f11ebf556c3e",
+    "runner": "45383384253ab5d9031d07ac7a2fac105857b804ddfc2fe83f8d31ce4758378b"
+  },
+  "validated_candidate_count": 1
+}

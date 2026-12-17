@@ -1,0 +1,8 @@
+{
+  "status": "complete",
+  "complete": true,
+  "sample_set_sha256": "58259db6bdf216faa1ef52bab63405065ec694214b71a5bbd33357b139b09e26",
+  "processed_examples": 100,
+  "processed_tokens": 56890,
+  "calibration_scores_written": true
+}

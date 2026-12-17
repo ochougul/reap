@@ -1,0 +1,92 @@
+{
+  "candidate_count": 1,
+  "created_utc": "2026-11-07T18:36:28.215185+00:00",
+  "paired_comparisons": [],
+  "results": [
+    {
+      "checkpoint": "/home/ubuntu/hf_cache/models--Qwen--Qwen3.8-Flash-Next-FP8/snapshots/236dfdf285828023ca3bcd3f37366c58a3469b13",
+      "command": [
+        "/home/ubuntu/ochougul/reap/.venv-eval/bin/python",
+        "/home/ubuntu/ochougul/reap/src/reap/eval.py",
+        "--model-name",
+        "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-rms-l2-inverse-sum/nonuniform-rmsl2-inverse-layer-sum-p25-r6144/Qwen3.8-Flash-Next-FP8",
+        "--vllm-port",
+        "18341",
+        "--server-log-file-name",
+        "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-rms-l2-inverse-sum/nonuniform-rmsl2-inverse-layer-sum-p25-r6144/vllm-server.log",
+        "--results-dir",
+        "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-rms-l2-inverse-sum/nonuniform-rmsl2-inverse-layer-sum-p25-r6144/results",
+        "--seed",
+        "42",
+        "--greedy",
+        "true",
+        "--run-lm-eval",
+        "false",
+        "--run-evalplus",
+        "false",
+        "--run-livecodebench",
+        "true",
+        "--run-math",
+        "false",
+        "--run-wildbench",
+        "false",
+        "--livecodebench-seed",
+        "42",
+        "--livecodebench-temperature",
+        "0.0",
+        "--livecodebench-top-p",
+        "1.0"
+      ],
+      "correct_count": 111,
+      "inference_mode": "masked-original-expert-layout",
+      "manifest": "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-rms-l2-inverse-sum/allocation_manifest.json",
+      "manifest_sha256": "32554eddf6886246d31a86954277005e29d51902ea3d35f35feb34ab8d3c67f8",
+      "output_dir": "/home/ubuntu/ochougul/reap/artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p25-rms-l2-inverse-sum/nonuniform-rmsl2-inverse-layer-sum-p25-r6144",
+      "output_sha256": {
+        "eval": "3ff7b32e9e311f79c1fe1f1f30d525902626beb419075897bb81c4aa198fce27",
+        "eval_all": "f9208054dd4668063c2348578280d91d0936b53634b50270bc08ea45146cd56c",
+        "generation": "c1f236f53aae3bc3e20263c3b094e4052037bcce81d5d09fabe8721f908a85fd"
+      },
+      "pass_at_1": 0.6098901098901099,
+      "pass_count": 111,
+      "passed_validation": true,
+      "port": 18341,
+      "pruning_fraction": 0.25,
+      "removed_experts": 6144,
+      "return_code": 0,
+      "task_count": 182,
+      "variant": "nonuniform-rmsl2-inverse-layer-sum-p25-r6144"
+    }
+  ],
+  "runtime_versions": {
+    "datasets": "3.6.0",
+    "python": "3.12.10 (main, May 30 2025, 05:37:37) [Clang 20.1.4 ]",
+    "torch": "2.13.0",
+    "transformers": "5.17.0",
+    "vllm": "0.31.0"
+  },
+  "settings": {
+    "dataset_cache": "/home/ubuntu/.cache/huggingface/datasets/livecodebench___code_generation_lite/release_latest-version_tag=release_latest/0.0.0/4c038560f391c4c05fdf7fd7ae61ae0e6dbd8672f8fe5b95597b78a8dc40a417 (1055 cached rows)",
+    "dataset_release": "release_latest (local cached Arrow files)",
+    "date_window_inclusive": [
+      "2025-01-01",
+      "2025-04-30"
+    ],
+    "execution_timeout_seconds": 120,
+    "greedy": true,
+    "max_tokens": 16384,
+    "offline_cache_only": true,
+    "seed": 42,
+    "task_count": 182,
+    "task_ids_sha256_sorted_newline_joined": "ad8b7e21195710bd04fbe4794013aeddb9be2172e3ee2309dbb0caaa2dea5383",
+    "temperature": 0.0,
+    "thinking_enabled": false,
+    "top_p": 1.0
+  },
+  "source_sha256": {
+    "eval_script": "873627abe750eb1f9c8a25972202bae1514965cb812fb5519fe65b34984aa9b0",
+    "livecodebench_runner": "c5a277c389f22f06d8488ce4f410d3f7966cd91bdcc6ad479f04f11ebf556c3e",
+    "runner": "45383384253ab5d9031d07ac7a2fac105857b804ddfc2fe83f8d31ce4758378b"
+  },
+  "validated_candidate_count": 1
+}

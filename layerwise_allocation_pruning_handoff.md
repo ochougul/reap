@@ -64,26 +64,11 @@ The full CSV also includes layer score sums and experts retained.
 
 ## LiveCodeBench results
 
-All reported evaluations use the same frozen set of 182 `release_latest` tasks in the inclusive date window 2025-01-01 through 2025-04-30 (sorted task-ID SHA-256 `ad8b7e21195710bd04fbe4794013aeddb9be2172e3ee2309dbb0caaa2dea5383`). Settings: seed 42, greedy decoding, n=1, temperature 0, top-p 1.0, maximum generation 16,384 tokens, and 120-second execution timeout. Uneven allocations use the existing per-layer expert-mask path (mask before top-k/softmax and renormalize over retained experts); uniform REAP uses native vLLM expert-parallel compaction.
+All evaluations use the same frozen 182-task `release_latest` set from 2025-01-01 through 2025-04-30, seed 42, greedy n=1, temperature 0, top-p 1.0, max generation length 16,384, and 120-second execution timeout. The newly added unpruned baseline uses the original checkpoint directly, with no pruning mask or compaction, and scores **126/182 (69.23%)**. The complete comparison now includes the 25% RMS-L2 DP allocation, 25% inverse-layer-sum and uniform-REAP variants, the 50% uniform and inverse-layer-sum variants at caps 502/400/384, and the base model.
 
-| Pruning target | Allocation | Pass@1 |
-|---:|---|---:|
-| 25% | Uniform REAP | 87/182 (47.80%) |
-| 25% | Inverse layer-sum, cap 502 | 111/182 (60.99%) |
-| 50% | Uniform REAP | 36/182 (19.78%) |
-| 50% | Inverse layer-sum, cap 502 | 38/182 (20.88%) |
-| 50% | Inverse layer-sum, cap 400 | 45/182 (24.73%) |
-| 50% | Inverse layer-sum, cap 384 | **46/182 (25.27%)** |
+See the dedicated [LiveCodeBench comparison table](livecodebench_pruning_comparison.md) for all pass rates, changes vs. base, paired exact McNemar statistics, per-layer allocation ranges, and evaluation caveats. At 25%, inverse-layer-sum scored 111/182, uniform REAP 87/182, and the RMS-L2 DP allocation 67/182. At 50%, inverse-layer-sum cap 384 scored 46/182 (the best measured 50% result), cap 400 scored 45/182, cap 502 scored 38/182, and uniform REAP scored 36/182. Every pruning run scored below the unpruned baseline on this task set.
 
-The 25% runs had 29 wins / 5 losses / 148 ties for inverse-sum vs uniform REAP (exact McNemar \(p\approx3.86\times10^{-5}\)). For the newest 50% cap-384 run, paired outcomes were:
-
-| Cap-384 vs. | Wins | Losses | Ties | Exact McNemar p |
-|---|---:|---:|---:|---:|
-| Cap 400 | 12 | 11 | 159 | 1.000 |
-| Cap 502 | 15 | 7 | 160 | 0.134 |
-| Uniform REAP | 21 | 11 | 150 | 0.110 |
-
-The cap-384 run is numerically best among the 50% variants, but these paired differences are not statistically significant at 0.05 on this task set. In that run, one isolated grading subprocess exceeded eight minutes of CPU time; it was stopped and recorded as a `TestRunnerError` (LiveCodeBench question ID `3765`), so that record counts as incorrect. The run still validated all 182 task records. Treat 46/182 as the recorded result, with at most a one-task uncertainty if that pathological grading case is rerun under a different timeout setup.
+For the cap-384 run, one isolated grading subprocess exceeded eight minutes of CPU time; it was stopped and recorded as a `TestRunnerError` (LiveCodeBench question ID `3765`), so that record counts as incorrect. The run still validated all 182 task records. Treat 46/182 as the recorded result, with at most a one-task uncertainty on a clean rerun. Other listed completed evaluations had no test-runner errors. The RMS-L2 DP value is from its validated retry; an earlier attempt failed validation and is excluded.
 
 For comparison, the calibration proxy cost (sum of per-expert RMS-L2 scores for selected removals) at 50% was 3,165.366 for uniform REAP, 2,107.834 for inverse-sum cap 502, 2,252.241 for cap 400, and 2,288.441 for cap 384. These proxy totals are not exact multi-expert damage estimates; tighter caps constrain the inverse allocation and can increase the proxy cost.
 
@@ -96,6 +81,7 @@ These generated artifacts are in the local, git-ignored `artifacts/` tree; the s
 - Exact expert-ID manifest: `artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p50-inverse-sum-cap384/allocation_manifest.json`
 - Evaluation summary: `artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p50-inverse-sum-cap384/summary.json`
 - Validated task-level evaluation outputs: `artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-p50-inverse-sum-cap384/nonuniform-rmsl2-inverse-layer-sum-p50-r12288-cap384/results/`
+- Unpruned baseline metrics and task-level grades: `artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/evaluations/lcb-base-unpruned-same-settings/results/`
 - Other calibration plots: `artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/local_output_sensitivity_rms_l2_overlaid_layers.png` and `artifacts/Qwen3.8-Flash-Next-FP8/local-output-sensitivity-evol-codealpaca-12228-16384-unpruned/rms_l2_summed_score_by_layer.png`.
 
 ## Code map and rerun pointers

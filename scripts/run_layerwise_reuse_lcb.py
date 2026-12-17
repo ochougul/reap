@@ -575,6 +575,8 @@ def run_candidate(
     expected_ids: set[str],
     python_executable: Path,
     cuda_visible_devices: str,
+    tensor_parallel_size: int,
+    pipeline_parallel_size: int,
 ) -> dict[str, Any]:
     record: dict[str, Any] = {
         "variant": candidate.variant,
@@ -590,6 +592,11 @@ def run_candidate(
         "pass_count": None,
         "pass_at_1": None,
         "task_count": EXPECTED_TASK_COUNT,
+        "parallelism": {
+            "cuda_visible_devices": cuda_visible_devices,
+            "tensor_parallel_size": tensor_parallel_size,
+            "pipeline_parallel_size": pipeline_parallel_size,
+        },
         "output_sha256": {},
         "return_code": None,
         "passed_validation": False,
@@ -606,6 +613,8 @@ def run_candidate(
         env.update(
             {
                 "CUDA_VISIBLE_DEVICES": cuda_visible_devices,
+                "REAP_VLLM_TENSOR_PARALLEL_SIZE": str(tensor_parallel_size),
+                "REAP_VLLM_PIPELINE_PARALLEL_SIZE": str(pipeline_parallel_size),
                 "REAP_VLLM_ENABLE_EXPERT_PARALLEL": "true",
                 "HF_HUB_OFFLINE": "1",
                 "HF_DATASETS_OFFLINE": "1",
@@ -777,6 +786,17 @@ def parse_args() -> argparse.Namespace:
         default="0,1,2,3",
         help="CUDA devices to expose to the delegated vLLM evaluator",
     )
+    parser.add_argument(
+        "--tensor-parallel-size",
+        type=int,
+        help="vLLM tensor parallel size (defaults to the number of visible GPUs)",
+    )
+    parser.add_argument(
+        "--pipeline-parallel-size",
+        type=int,
+        default=1,
+        help="vLLM pipeline parallel size (default: 1)",
+    )
     return parser.parse_args()
 
 
@@ -803,6 +823,28 @@ def main() -> int:
     if not EVAL_SCRIPT.is_file():
         raise FileNotFoundError(f"Existing evaluator not found: {EVAL_SCRIPT}")
     verify_eval_protocol()
+
+    visible_devices = [
+        device.strip()
+        for device in args.cuda_visible_devices.split(",")
+        if device.strip()
+    ]
+    if not visible_devices or len(set(visible_devices)) != len(visible_devices):
+        raise ValueError("--cuda-visible-devices must list unique GPU IDs")
+    tensor_parallel_size = (
+        args.tensor_parallel_size
+        if args.tensor_parallel_size is not None
+        else len(visible_devices)
+    )
+    pipeline_parallel_size = args.pipeline_parallel_size
+    if tensor_parallel_size < 1 or pipeline_parallel_size < 1:
+        raise ValueError("Tensor and pipeline parallel sizes must be positive")
+    if tensor_parallel_size * pipeline_parallel_size != len(visible_devices):
+        raise ValueError(
+            "Tensor parallel size × pipeline parallel size must equal the "
+            f"number of visible GPUs ({len(visible_devices)}); got "
+            f"{tensor_parallel_size} × {pipeline_parallel_size}"
+        )
 
     if args.port_start < 1 or args.port_start + len(args.targets) - 1 > 65535:
         raise ValueError("Assigned ports would fall outside 1..65535")
@@ -857,9 +899,21 @@ def main() -> int:
         "max_tokens": MAX_TOKENS,
         "execution_timeout_seconds": TIMEOUT_SECONDS,
         "offline_cache_only": True,
+        "parallelism": {
+            "cuda_visible_devices": visible_devices,
+            "tensor_parallel_size": tensor_parallel_size,
+            "pipeline_parallel_size": pipeline_parallel_size,
+        },
     }
     records = [
-        run_candidate(candidate, expected_ids, python_executable, args.cuda_visible_devices)
+        run_candidate(
+            candidate,
+            expected_ids,
+            python_executable,
+            args.cuda_visible_devices,
+            tensor_parallel_size,
+            pipeline_parallel_size,
+        )
         for candidate in candidates
     ]
     summary = {

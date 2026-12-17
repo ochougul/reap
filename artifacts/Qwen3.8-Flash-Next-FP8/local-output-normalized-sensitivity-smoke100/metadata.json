@@ -1,0 +1,70 @@
+{
+  "model_path": "/home/ubuntu/hf_cache/models--Qwen--Qwen3.8-Flash-Next-FP8/snapshots/236dfdf285828023ca3bcd3f37366c58a3469b13",
+  "model_type": "qwen4_exp",
+  "dataset_name": "theblackcat102/evol-codealpaca-v1",
+  "split": "train",
+  "max_samples": 100,
+  "retained_examples": 100,
+  "max_packed_sequences": 100,
+  "retained_packed_sequences": 100,
+  "pack_samples": false,
+  "checkpoint_every_packed_sequences": 1024,
+  "total_tokens": 56890,
+  "batch_size": 1,
+  "forward_batch_size": 1,
+  "model_max_length": 16384,
+  "seed": 42,
+  "experts_implementation": {
+    "": "grouped_mm",
+    "vision_config": "grouped_mm",
+    "text_config": "grouped_mm"
+  },
+  "variance_multipliers": [
+    1.0
+  ],
+  "routing_events_saved": false,
+  "num_layers": 48,
+  "num_experts": 512,
+  "calibration_seconds": 343.7124779606238,
+  "total_seconds": 543.2028449643403,
+  "examples_per_second": 0.29094084856429375,
+  "tokens_per_second": 165.5162487482267,
+  "full_dataset_estimate_seconds_per_100_examples": 343.7124779606238,
+  "estimate_unit": "packed_sequences",
+  "full_dataset_estimate_seconds_per_100_packed_sequences": 343.7124779606238,
+  "mode": "single_run_local_output_sensitivity",
+  "smoke_test": true,
+  "requested_sample_count": 100,
+  "selected_row_indices_file": "sample_manifest.json",
+  "sample_set_sha256": "58259db6bdf216faa1ef52bab63405065ec694214b71a5bbd33357b139b09e26",
+  "processed_tokens": 56890,
+  "max_sequence_length": 16384,
+  "packing": false,
+  "truncation": false,
+  "padding": false,
+  "selection_without_replacement": true,
+  "sensitivity": {
+    "kind": "per_expert_local_output_rms_l2",
+    "counterfactual": "for each token, replace each selected top-10 expert in turn with candidate 11 and renormalize the top-10 router weights",
+    "aggregation": "sqrt(sum squared MoE-output delta L2 / expert occurrence count)",
+    "curves": "cumulative sum of independent per-expert RMS-L2 scores in ascending-REAP removal order; ranking heuristic only",
+    "gradient_or_loss_sensitivity": false,
+    "exact_multi_expert_damage": false,
+    "normalized_enabled": true,
+    "normalized_kind": "per_expert_local_output_normalized_rms_l2",
+    "normalized_formula": "sqrt(mean((||counterfactual-original||_2 / (||original_routed_top10_mixture||_2 + eta))^2))",
+    "normalized_eta": 1e-06,
+    "normalized_denominator_scope": "original router-weighted top-10 expert mixture for the same token; excludes shared expert and residual stream"
+  },
+  "router_stability": {
+    "top_k": 10,
+    "variance_multipliers": [
+      1.0
+    ],
+    "boundary_width": 4,
+    "seed": 42,
+    "events_saved": false
+  },
+  "checkpoint_every_examples": 1024,
+  "feasibility_checked_longest_selected_example": true
+}

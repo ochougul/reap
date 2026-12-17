@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import math
 import os
 import pathlib
 import re
@@ -406,6 +407,16 @@ SENSITIVITY_MODE = SENSITIVITY_SMOKE_SAMPLES > 0 or os.environ.get(
 ).lower() in {
     "1", "true", "yes"
 }
+NORMALIZED_SENSITIVITY = os.environ.get(
+    "QWEN4_NORMALIZED_SENSITIVITY", "0"
+).lower() in {"1", "true", "yes"}
+NORMALIZED_SENSITIVITY_ETA = float(
+    os.environ.get("QWEN4_NORMALIZED_SENSITIVITY_ETA", "1e-6")
+)
+if NORMALIZED_SENSITIVITY and not SENSITIVITY_MODE:
+    raise ValueError("QWEN4_NORMALIZED_SENSITIVITY requires sensitivity mode")
+if not math.isfinite(NORMALIZED_SENSITIVITY_ETA) or NORMALIZED_SENSITIVITY_ETA <= 0:
+    raise ValueError("QWEN4_NORMALIZED_SENSITIVITY_ETA must be positive")
 if SENSITIVITY_SMOKE_SAMPLES < 0 or SENSITIVITY_SMOKE_SAMPLES > 12228:
     raise ValueError("QWEN4_SENSITIVITY_SMOKE_SAMPLES must be in [0, 12228]")
 OUTPUT_DIR = pathlib.Path(
@@ -576,8 +587,9 @@ def _top11_local_output_delta_squares(
     route_permutation: torch.Tensor,
     num_experts: int,
     chunk_tokens: int = 512,
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """Return per-expert sum(||delta MoE output||^2) and occurrence counts.
+    normalized_eta: float | None = None,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor | None]:
+    """Return absolute/normalized delta-square sums and occurrence counts.
 
     The callback outputs are sorted by expert. `route_permutation` maps each
     output row back to the flattened original [token, top-k slot] ordering.
@@ -641,7 +653,16 @@ def _top11_local_output_delta_squares(
 
     replacement = eleventh_output.float()
     replacement_prob = probabilities[:, 10]
+    if normalized_eta is not None and (
+        not math.isfinite(normalized_eta) or normalized_eta <= 0
+    ):
+        raise ValueError("normalized_eta must be positive")
     squared_sum = torch.zeros(num_experts, device=device, dtype=torch.float64)
+    normalized_squared_sum = (
+        torch.zeros(num_experts, device=device, dtype=torch.float64)
+        if normalized_eta is not None
+        else None
+    )
     occurrence_count = torch.zeros(num_experts, device=device, dtype=torch.long)
     for slot in range(10):
         for start in range(0, tokens, chunk_tokens):
@@ -661,10 +682,19 @@ def _top11_local_output_delta_squares(
             delta = counterfactual - current_baseline
             delta_squared_norm = delta.square().sum(-1).double()
             squared_sum.scatter_add_(0, current_ids, delta_squared_norm)
+            if normalized_squared_sum is not None:
+                baseline_norm = torch.linalg.vector_norm(current_baseline, dim=-1)
+                delta_norm = torch.linalg.vector_norm(delta, dim=-1)
+                normalized_delta_square = (
+                    delta_norm / (baseline_norm + normalized_eta)
+                ).square().double()
+                normalized_squared_sum.scatter_add_(
+                    0, current_ids, normalized_delta_square
+                )
             occurrence_count.scatter_add_(
                 0, current_ids, torch.ones_like(current_ids, dtype=torch.long)
             )
-    return squared_sum, occurrence_count
+    return squared_sum, occurrence_count, normalized_squared_sum
 
 
 def _local_output_rms(squared_sum: torch.Tensor, occurrence_count: torch.Tensor) -> torch.Tensor:
@@ -695,6 +725,11 @@ def _save_sensitivity_checkpoint(
             "processed_tokens": processed_tokens,
             "elapsed_seconds": elapsed_seconds,
             "sample_set_sha256": manifest["sample_set_sha256"],
+            "sensitivity_schema_version": 2 if NORMALIZED_SENSITIVITY else 1,
+            "normalized_sensitivity": NORMALIZED_SENSITIVITY,
+            "normalized_sensitivity_eta": (
+                NORMALIZED_SENSITIVITY_ETA if NORMALIZED_SENSITIVITY else None
+            ),
             "stability_accumulators": stability.accumulators,
             "stability_num_layers": stability.num_layers,
             "stability_num_experts": stability.num_experts,
@@ -726,6 +761,18 @@ def _restore_sensitivity_checkpoint(
     checkpoint = torch.load(checkpoints[-1], map_location="cpu", weights_only=False)
     if checkpoint.get("sample_set_sha256") != manifest["sample_set_sha256"]:
         raise RuntimeError("Existing sensitivity checkpoint belongs to a different sample set")
+    if bool(checkpoint.get("normalized_sensitivity", False)) != NORMALIZED_SENSITIVITY:
+        raise RuntimeError(
+            "Existing sensitivity checkpoint has a different normalized-sensitivity schema"
+        )
+    if (
+        NORMALIZED_SENSITIVITY
+        and checkpoint.get("normalized_sensitivity_eta")
+        != NORMALIZED_SENSITIVITY_ETA
+    ):
+        raise RuntimeError(
+            "Existing sensitivity checkpoint uses a different normalized-sensitivity eta"
+        )
     restored = checkpoint["state"]
     if set(restored) != set(state):
         raise RuntimeError("Existing sensitivity checkpoint has a different layer set")
@@ -796,6 +843,11 @@ def _forward_local_output_sensitivity_sample(
     for layer, layer_state in state.items():
         if not torch.isfinite(layer_state["local_output_delta_squared_sum"]).all():
             raise RuntimeError(f"Layer {layer} produced non-finite local output deltas")
+        normalized_sum = layer_state.get("local_output_normalized_delta_squared_sum")
+        if normalized_sum is not None and not torch.isfinite(normalized_sum).all():
+            raise RuntimeError(
+                f"Layer {layer} produced non-finite normalized local output deltas"
+            )
     return int(input_ids.shape[-1])
 
 
@@ -1036,6 +1088,11 @@ def _save_calibration_checkpoint(
 
 def main() -> None:
     global _QWEN4_SENSITIVITY_ENABLED, _QWEN4_SENSITIVITY_CURRENT
+    if os.environ.get("QWEN4_CURVE_MODE", "0").lower() in {"1", "true", "yes"}:
+        from qwen4_damage_curves import main as curve_main
+
+        curve_main()
+        return
     _patch_triton_kernel_compat()
     set_seed(SEED)
     started = time.perf_counter()
@@ -1240,19 +1297,30 @@ def main() -> None:
                     raise RuntimeError(
                         f"Expected ordinary top-{top_k} output callback, got top-{num_top_k}"
                     )
-                sum_squares, occurrence_count = _top11_local_output_delta_squares(
-                    candidate_probs=payload["candidate_probs"],
-                    selected_ids=payload["selected_ids"],
-                    selected_weights=payload["selected_weights"],
-                    routed_scale=payload["routed_scale"],
-                    eleventh_output=payload["eleventh_output"],
-                    expert_ids=expert_rows,
-                    expert_outputs=expert_outputs.detach(),
-                    route_permutation=perm,
-                    num_experts=num_experts,
+                sum_squares, occurrence_count, normalized_sum_squares = (
+                    _top11_local_output_delta_squares(
+                        candidate_probs=payload["candidate_probs"],
+                        selected_ids=payload["selected_ids"],
+                        selected_weights=payload["selected_weights"],
+                        routed_scale=payload["routed_scale"],
+                        eleventh_output=payload["eleventh_output"],
+                        expert_ids=expert_rows,
+                        expert_outputs=expert_outputs.detach(),
+                        route_permutation=perm,
+                        num_experts=num_experts,
+                        normalized_eta=(
+                            NORMALIZED_SENSITIVITY_ETA
+                            if NORMALIZED_SENSITIVITY
+                            else None
+                        ),
+                    )
                 )
                 state[layer]["local_output_delta_squared_sum"] += sum_squares.cpu()
                 state[layer]["local_output_occurrence_count"] += occurrence_count.cpu()
+                if normalized_sum_squares is not None:
+                    state[layer]["local_output_normalized_delta_squared_sum"] += (
+                        normalized_sum_squares.cpu()
+                    )
 
             selected = route[4].reshape(-1, num_top_k)
             logits = route[0]
@@ -1310,6 +1378,10 @@ def main() -> None:
             state[layer]["local_output_occurrence_count"] = torch.zeros(
                 num_experts, dtype=torch.long
             )
+            if NORMALIZED_SENSITIVITY:
+                state[layer]["local_output_normalized_delta_squared_sum"] = torch.zeros(
+                    num_experts, dtype=torch.float64
+                )
         handles.append(module.register_forward_hook(make_moe_hook(layer, module)))
         _wrap_qwen4_router_forward(router, layer, current)
         module.experts._reap_capture_callback = make_callback(layer, num_experts, top_k)
@@ -1385,6 +1457,15 @@ def main() -> None:
                     for layer_state in state.values()
                 ):
                     raise RuntimeError("Feasibility check produced non-finite local output deltas")
+                if NORMALIZED_SENSITIVITY and any(
+                    not torch.isfinite(
+                        layer_state["local_output_normalized_delta_squared_sum"]
+                    ).all()
+                    for layer_state in state.values()
+                ):
+                    raise RuntimeError(
+                        "Feasibility check produced non-finite normalized local output deltas"
+                    )
 
                 # The preflight validates the exact longest-row path but is
                 # excluded from the calibration aggregates.
@@ -1404,6 +1485,10 @@ def main() -> None:
                     state[layer]["local_output_occurrence_count"] = torch.zeros(
                         num_experts, dtype=torch.long
                     )
+                    if NORMALIZED_SENSITIVITY:
+                        state[layer]["local_output_normalized_delta_squared_sum"] = torch.zeros(
+                            num_experts, dtype=torch.float64
+                        )
                 stability = RouterStabilityCollector(
                     stability_dir,
                     variance_multipliers=(1.0,),
@@ -1539,6 +1624,16 @@ def main() -> None:
                 raise RuntimeError(
                     f"Layer {layer} local-output sensitivity counts disagree with routing frequencies"
                 )
+            if NORMALIZED_SENSITIVITY:
+                normalized_sum = layer_state[
+                    "local_output_normalized_delta_squared_sum"
+                ]
+                if (normalized_sum < 0).any() or not torch.isfinite(
+                    normalized_sum
+                ).all():
+                    raise RuntimeError(
+                        f"Layer {layer} normalized local-output sums are invalid"
+                    )
     if ep_enabled:
         assert dist is not None
         _all_reduce_ep_state(state, dist, rank)
@@ -1557,12 +1652,28 @@ def main() -> None:
             squared_sum = layer_state.pop("local_output_delta_squared_sum")
             occurrence_count = layer_state.pop("local_output_occurrence_count")
             rms_scores = _local_output_rms(squared_sum, occurrence_count)
+            normalized_squared_sum = layer_state.pop(
+                "local_output_normalized_delta_squared_sum", None
+            )
+            normalized_rms_scores = (
+                _local_output_rms(normalized_squared_sum, occurrence_count)
+                if normalized_squared_sum is not None
+                else None
+            )
             reap_scores = torch.as_tensor(layer_state["reap"])
             removal_order = torch.argsort(reap_scores, stable=True)
             cumulative = torch.cat((
                 torch.zeros(1, dtype=torch.float64),
                 rms_scores[removal_order].cumsum(dim=0),
             ))
+            normalized_cumulative = (
+                torch.cat((
+                    torch.zeros(1, dtype=torch.float64),
+                    normalized_rms_scores[removal_order].cumsum(dim=0),
+                ))
+                if normalized_rms_scores is not None
+                else None
+            )
             if rms_scores.shape != (int(text_config.num_experts),):
                 raise RuntimeError(f"Layer {layer} has a malformed RMS-L2 score vector")
             if (
@@ -1574,12 +1685,30 @@ def main() -> None:
             layer_state["local_output_sensitivity_occurrence_count"] = occurrence_count
             layer_state["local_output_sensitivity_removal_order_ascending_reap"] = removal_order
             layer_state["local_output_sensitivity_cumulative_rms_l2_ascending_reap"] = cumulative
+            if normalized_rms_scores is not None:
+                if not torch.isfinite(normalized_rms_scores).all():
+                    raise RuntimeError(
+                        f"Layer {layer} contains non-finite normalized RMS-L2 values"
+                    )
+                layer_state[
+                    "local_output_sensitivity_normalized_rms_l2"
+                ] = normalized_rms_scores
+                layer_state[
+                    "local_output_sensitivity_cumulative_normalized_rms_l2_ascending_reap"
+                ] = normalized_cumulative
             sensitivity_results[layer] = {
                 "rms_l2_by_expert": rms_scores,
                 "occurrence_count_by_expert": occurrence_count,
                 "ascending_reap_expert_ids": removal_order,
                 "cumulative_rms_l2_heuristic": cumulative,
             }
+            if normalized_rms_scores is not None:
+                sensitivity_results[layer].update(
+                    {
+                        "normalized_rms_l2_by_expert": normalized_rms_scores,
+                        "cumulative_normalized_rms_l2_heuristic": normalized_cumulative,
+                    }
+                )
 
     if not SENSITIVITY_MODE:
         calibration_seconds = time.perf_counter() - calibration_started
@@ -1591,6 +1720,17 @@ def main() -> None:
                     "interpretation": (
                         "per-expert one-at-a-time local MoE-output RMS-L2 deltas; "
                         "the cumulative curve is a ranking heuristic, not a multi-expert damage estimate"
+                    ),
+                    "normalized_interpretation": (
+                        "when enabled, RMS over per-occurrence ||counterfactual-original||_2 "
+                        "/ (||original routed top-10 mixture||_2 + eta); shared expert "
+                        "and residual stream are excluded from the denominator"
+                    ),
+                    "normalized_sensitivity": NORMALIZED_SENSITIVITY,
+                    "normalized_sensitivity_eta": (
+                        NORMALIZED_SENSITIVITY_ETA
+                        if NORMALIZED_SENSITIVITY
+                        else None
                     ),
                     "processed_token_count": processed_tokens,
                     "layers": sensitivity_results,
@@ -1650,6 +1790,29 @@ def main() -> None:
                 ),
                 "gradient_or_loss_sensitivity": False,
                 "exact_multi_expert_damage": False,
+                "normalized_enabled": NORMALIZED_SENSITIVITY,
+                "normalized_kind": (
+                    "per_expert_local_output_normalized_rms_l2"
+                    if NORMALIZED_SENSITIVITY
+                    else None
+                ),
+                "normalized_formula": (
+                    "sqrt(mean((||counterfactual-original||_2 / "
+                    "(||original_routed_top10_mixture||_2 + eta))^2))"
+                    if NORMALIZED_SENSITIVITY
+                    else None
+                ),
+                "normalized_eta": (
+                    NORMALIZED_SENSITIVITY_ETA
+                    if NORMALIZED_SENSITIVITY
+                    else None
+                ),
+                "normalized_denominator_scope": (
+                    "original router-weighted top-10 expert mixture for the same token; "
+                    "excludes shared expert and residual stream"
+                    if NORMALIZED_SENSITIVITY
+                    else None
+                ),
             },
             "router_stability": {
                 "top_k": int(text_config.num_experts_per_tok),
