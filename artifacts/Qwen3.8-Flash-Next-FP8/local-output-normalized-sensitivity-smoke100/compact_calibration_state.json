@@ -1,0 +1,28 @@
+{
+  "format": "reap_compact_sensitivity_calibration_state",
+  "format_version": 1,
+  "source_file": "calibration_state.pt",
+  "source_sha256": "a262acf4718f81ae8f91b9a19d981d54137596f9753720eb5fe1915224e968dc",
+  "output_file": "compact_calibration_state.pt",
+  "output_sha256": "a6ae57178dde554813b859c5fb12dbafed8ad0f338efee0d6607dcd645a27dd2",
+  "output_bytes": 2468843,
+  "layer_count": 48,
+  "fields": [
+    "ean_mean",
+    "ean_sum",
+    "expert_frequency",
+    "local_output_sensitivity_cumulative_normalized_rms_l2_ascending_reap",
+    "local_output_sensitivity_cumulative_rms_l2_ascending_reap",
+    "local_output_sensitivity_normalized_rms_l2",
+    "local_output_sensitivity_occurrence_count",
+    "local_output_sensitivity_removal_order_ascending_reap",
+    "local_output_sensitivity_rms_l2",
+    "max_activations",
+    "moe_residual_contribution",
+    "reap",
+    "total_tokens",
+    "weighted_ean_sum",
+    "weighted_expert_frequency_sum"
+  ],
+  "normalized_sensitivity_present": true
+}

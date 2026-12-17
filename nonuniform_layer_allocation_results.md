@@ -19,9 +19,15 @@ The cap-384 result is the relevant 50% non-uniform comparison. The uncapped resu
 ## Calibration evidence included
 
 - Full 12,228-example absolute local-output sensitivity result tensor.
+- Compact full calibration state containing complete per-layer REAP scores,
+  sensitivity scores, frequencies, occurrence counts, and REAP statistics.
 - Full calibration metadata, sample manifest, run status, layer allocation CSV, and plots.
 - Completed 100-example normalized-sensitivity result tensor, metadata, sample manifest, and run status.
-- The normalized smoke state and resumable checkpoint are not committed because each is over 100 MB; `local_output_sensitivity_results.pt` contains the finalized 48x512 absolute and normalized score vectors required for analysis.
+- Compact normalized-smoke calibration state containing REAP, absolute sensitivity,
+  and normalized sensitivity vectors for every layer and expert.
+- The original full calibration states and resumable checkpoints are not committed
+  because each is over 100 MB. They can be reduced reproducibly with
+  `scripts/build_compact_sensitivity_checkpoint.py`.
 
 ## Reproducibility identifiers
 
