@@ -17,7 +17,9 @@ def main() -> None:
     p.add_argument("base_model", type=Path)
     p.add_argument("state", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("--method", choices=["reap", "seap"], required=True)
+    p.add_argument(
+        "--method", choices=["reap", "seap", "ean_mean", "frequency"], required=True
+    )
     p.add_argument("--compression-ratio", type=float, default=0.25)
     args = p.parse_args()
 
