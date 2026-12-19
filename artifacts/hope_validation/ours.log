@@ -1,0 +1,863 @@
+Detected NVIDIA Hopper (sm90) with Triton 3.7.1. Triton 3.9.0 or newer is recommended for Hopper and Blackwell. Please consider upgrading Triton.
+Loading weights:   0%|          | 0/1597 [00:00<?, ?it/s]Loading weights:   1%|          | 19/1597 [00:00<01:11, 22.00it/s]Loading weights:   3%|▎         | 45/1597 [00:02<01:27, 17.80it/s]Loading weights:   3%|▎         | 47/1597 [00:02<01:27, 17.75it/s]Loading weights:   4%|▍         | 64/1597 [00:06<03:19,  7.67it/s]Loading weights:   8%|▊         | 134/1597 [00:07<01:04, 22.64it/s]Loading weights:  10%|█         | 160/1597 [00:08<01:07, 21.45it/s]Loading weights:  12%|█▏        | 186/1597 [00:09<01:09, 20.44it/s]Loading weights:  13%|█▎        | 203/1597 [00:11<01:16, 18.19it/s]Loading weights:  13%|█▎        | 206/1597 [00:11<01:15, 18.41it/s]Loading weights:  15%|█▍        | 238/1597 [00:12<01:06, 20.58it/s]Loading weights:  17%|█▋        | 264/1597 [00:14<01:07, 19.70it/s]Loading weights:  18%|█▊        | 290/1597 [00:15<01:08, 19.20it/s]Loading weights:  19%|█▉        | 307/1597 [00:16<01:14, 17.27it/s]Loading weights:  21%|██▏       | 342/1597 [00:18<01:04, 19.58it/s]Loading weights:  23%|██▎       | 368/1597 [00:20<01:09, 17.80it/s]Loading weights:  23%|██▎       | 371/1597 [00:20<01:07, 18.14it/s]Loading weights:  25%|██▍       | 394/1597 [00:21<01:10, 17.02it/s]Loading weights:  26%|██▌       | 411/1597 [00:23<01:22, 14.42it/s]Loading weights:  26%|██▌       | 414/1597 [00:23<01:20, 14.75it/s]Loading weights:  28%|██▊       | 446/1597 [00:24<01:03, 17.99it/s]Loading weights:  28%|██▊       | 449/1597 [00:24<01:02, 18.38it/s]Loading weights:  30%|██▉       | 472/1597 [00:26<01:10, 16.04it/s]Loading weights:  30%|██▉       | 475/1597 [00:26<01:07, 16.53it/s]Loading weights:  31%|███       | 498/1597 [00:28<01:12, 15.10it/s]Loading weights:  32%|███▏      | 515/1597 [00:30<01:22, 13.12it/s]Loading weights:  33%|███▎      | 528/1597 [00:30<01:02, 17.02it/s]Loading weights:  34%|███▍      | 550/1597 [00:31<01:09, 15.15it/s]Loading weights:  35%|███▍      | 554/1597 [00:32<01:05, 16.04it/s]Loading weights:  36%|███▌      | 576/1597 [00:33<01:06, 15.24it/s]Loading weights:  36%|███▋      | 580/1597 [00:33<01:03, 16.12it/s]Loading weights:  38%|███▊      | 602/1597 [00:35<01:06, 15.03it/s]Loading weights:  39%|███▉      | 619/1597 [00:37<01:15, 13.04it/s]Loading weights:  41%|████      | 654/1597 [00:38<01:00, 15.48it/s]Loading weights:  43%|████▎     | 680/1597 [00:40<01:00, 15.23it/s]Loading weights:  43%|████▎     | 683/1597 [00:40<00:58, 15.60it/s]Loading weights:  44%|████▍     | 706/1597 [00:42<00:59, 14.89it/s]Loading weights:  45%|████▌     | 723/1597 [00:44<01:07, 13.01it/s]Loading weights:  45%|████▌     | 726/1597 [00:44<01:05, 13.33it/s]Loading weights:  47%|████▋     | 758/1597 [00:45<00:52, 16.09it/s]Loading weights:  48%|████▊     | 761/1597 [00:45<00:50, 16.51it/s]Loading weights:  49%|████▉     | 784/1597 [00:47<00:52, 15.63it/s]Loading weights:  49%|████▉     | 787/1597 [00:47<00:50, 16.14it/s]Loading weights:  51%|█████     | 810/1597 [00:49<00:50, 15.52it/s]Loading weights:  52%|█████▏    | 827/1597 [00:50<00:57, 13.38it/s]Loading weights:  52%|█████▏    | 830/1597 [00:50<00:55, 13.85it/s]Loading weights:  54%|█████▍    | 862/1597 [00:52<00:44, 16.59it/s]Loading weights:  54%|█████▍    | 865/1597 [00:52<00:42, 17.07it/s]Loading weights:  56%|█████▌    | 888/1597 [00:54<00:44, 15.98it/s]Loading weights:  56%|█████▌    | 891/1597 [00:54<00:42, 16.52it/s]Loading weights:  57%|█████▋    | 914/1597 [00:55<00:43, 15.58it/s]Loading weights:  58%|█████▊    | 931/1597 [00:57<00:49, 13.42it/s]Loading weights:  60%|██████    | 966/1597 [00:59<00:39, 16.11it/s]Loading weights:  61%|██████    | 969/1597 [00:59<00:38, 16.45it/s]Loading weights:  62%|██████▏   | 992/1597 [01:00<00:37, 15.96it/s]Loading weights:  64%|██████▎   | 1018/1597 [01:02<00:35, 16.16it/s]Loading weights:  65%|██████▍   | 1035/1597 [01:04<00:39, 14.14it/s]Loading weights:  65%|██████▍   | 1038/1597 [01:04<00:38, 14.55it/s]Loading weights:  67%|██████▋   | 1070/1597 [01:05<00:30, 17.17it/s]Loading weights:  67%|██████▋   | 1073/1597 [01:05<00:30, 17.47it/s]Loading weights:  69%|██████▊   | 1096/1597 [01:07<00:30, 16.69it/s]Loading weights:  69%|██████▉   | 1099/1597 [01:07<00:28, 17.18it/s]Loading weights:  70%|███████   | 1122/1597 [01:08<00:28, 16.40it/s]Loading weights:  71%|███████▏  | 1139/1597 [01:10<00:32, 14.14it/s]Loading weights:  72%|███████▏  | 1142/1597 [01:10<00:31, 14.53it/s]Loading weights:  74%|███████▎  | 1174/1597 [01:12<00:25, 16.88it/s]Loading weights:  74%|███████▎  | 1177/1597 [01:12<00:24, 17.38it/s]Loading weights:  75%|███████▌  | 1200/1597 [01:13<00:24, 15.92it/s]Loading weights:  75%|███████▌  | 1203/1597 [01:14<00:24, 16.40it/s]Loading weights:  77%|███████▋  | 1226/1597 [01:15<00:24, 15.41it/s]Loading weights:  78%|███████▊  | 1243/1597 [01:17<00:26, 13.22it/s]Loading weights:  89%|████████▉ | 1424/1597 [01:17<00:02, 74.60it/s]Loading weights: 100%|██████████| 1597/1597 [01:17<00:00, 20.63it/s]
+Some parameters are on the meta device because they were offloaded to the cpu.
+[transformers] This FP8 model spans multiple CUDA devices in one process; routing its FP8 linear and experts layers through Triton/grouped_mm instead of DeepGEMM (DeepGEMM's cached kernels are bound to a single CUDA context and corrupt across devices). Run tensor/expert parallel (one device per process) to use the faster DeepGEMM path.
+n-gram embedding self-check passed (max rel err 2.87e-03)
+Qwen4 FP8 calibration:   0%|          | 0/128 [00:00<?, ?batch/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+Qwen4 FP8 calibration:   0%|          | 0/128 [00:08<?, ?batch/s, examples=1, tokens=1548]Qwen4 FP8 calibration:   1%|          | 1/128 [00:08<17:45,  8.39s/batch, examples=1, tokens=1548]Qwen4 FP8 calibration:   1%|          | 1/128 [00:14<17:45,  8.39s/batch, examples=2, tokens=2901]Qwen4 FP8 calibration:   2%|▏         | 2/128 [00:14<14:46,  7.04s/batch, examples=2, tokens=2901]Qwen4 FP8 calibration:   2%|▏         | 2/128 [00:19<14:46,  7.04s/batch, examples=3, tokens=4070]Qwen4 FP8 calibration:   2%|▏         | 3/128 [00:19<13:03,  6.26s/batch, examples=3, tokens=4070]Qwen4 FP8 calibration:   2%|▏         | 3/128 [00:24<13:03,  6.26s/batch, examples=4, tokens=5138]Qwen4 FP8 calibration:   3%|▎         | 4/128 [00:24<11:48,  5.71s/batch, examples=4, tokens=5138]Qwen4 FP8 calibration:   3%|▎         | 4/128 [00:29<11:48,  5.71s/batch, examples=5, tokens=6144]Qwen4 FP8 calibration:   4%|▍         | 5/128 [00:29<10:54,  5.32s/batch, examples=5, tokens=6144]Qwen4 FP8 calibration:   4%|▍         | 5/128 [00:33<10:54,  5.32s/batch, examples=6, tokens=7118]Qwen4 FP8 calibration:   5%|▍         | 6/128 [00:33<10:15,  5.04s/batch, examples=6, tokens=7118]Qwen4 FP8 calibration:   5%|▍         | 6/128 [00:38<10:15,  5.04s/batch, examples=7, tokens=8043]Qwen4 FP8 calibration:   5%|▌         | 7/128 [00:38<09:40,  4.80s/batch, examples=7, tokens=8043]Qwen4 FP8 calibration:   5%|▌         | 7/128 [00:42<09:40,  4.80s/batch, examples=8, tokens=8958]Qwen4 FP8 calibration:   6%|▋         | 8/128 [00:42<09:14,  4.62s/batch, examples=8, tokens=8958]Qwen4 FP8 calibration:   6%|▋         | 8/128 [00:46<09:14,  4.62s/batch, examples=9, tokens=9870]Qwen4 FP8 calibration:   7%|▋         | 9/128 [00:46<08:56,  4.50s/batch, examples=9, tokens=9870]Qwen4 FP8 calibration:   7%|▋         | 9/128 [00:50<08:56,  4.50s/batch, examples=10, tokens=10780]Qwen4 FP8 calibration:   8%|▊         | 10/128 [00:50<08:43,  4.44s/batch, examples=10, tokens=10780]Qwen4 FP8 calibration:   8%|▊         | 10/128 [00:55<08:43,  4.44s/batch, examples=11, tokens=11672]Qwen4 FP8 calibration:   9%|▊         | 11/128 [00:55<08:29,  4.36s/batch, examples=11, tokens=11672]Qwen4 FP8 calibration:   9%|▊         | 11/128 [00:59<08:29,  4.36s/batch, examples=12, tokens=12562]Qwen4 FP8 calibration:   9%|▉         | 12/128 [00:59<08:17,  4.29s/batch, examples=12, tokens=12562]Qwen4 FP8 calibration:   9%|▉         | 12/128 [01:03<08:17,  4.29s/batch, examples=13, tokens=13433]Qwen4 FP8 calibration:  10%|█         | 13/128 [01:03<08:05,  4.22s/batch, examples=13, tokens=13433]Qwen4 FP8 calibration:  10%|█         | 13/128 [01:07<08:05,  4.22s/batch, examples=14, tokens=14231]Qwen4 FP8 calibration:  11%|█         | 14/128 [01:07<07:46,  4.09s/batch, examples=14, tokens=14231]Qwen4 FP8 calibration:  11%|█         | 14/128 [01:10<07:46,  4.09s/batch, examples=15, tokens=15020]Qwen4 FP8 calibration:  12%|█▏        | 15/128 [01:10<07:31,  3.99s/batch, examples=15, tokens=15020]Qwen4 FP8 calibration:  12%|█▏        | 15/128 [01:14<07:31,  3.99s/batch, examples=16, tokens=15803]Qwen4 FP8 calibration:  12%|█▎        | 16/128 [01:14<07:17,  3.90s/batch, examples=16, tokens=15803]Qwen4 FP8 calibration:  12%|█▎        | 16/128 [01:18<07:17,  3.90s/batch, examples=17, tokens=16584]Qwen4 FP8 calibration:  13%|█▎        | 17/128 [01:18<07:06,  3.84s/batch, examples=17, tokens=16584]Qwen4 FP8 calibration:  13%|█▎        | 17/128 [01:21<07:06,  3.84s/batch, examples=18, tokens=17359]Qwen4 FP8 calibration:  14%|█▍        | 18/128 [01:21<06:56,  3.79s/batch, examples=18, tokens=17359]Qwen4 FP8 calibration:  14%|█▍        | 18/128 [01:25<06:56,  3.79s/batch, examples=19, tokens=18111]Qwen4 FP8 calibration:  15%|█▍        | 19/128 [01:25<06:46,  3.73s/batch, examples=19, tokens=18111]Qwen4 FP8 calibration:  15%|█▍        | 19/128 [01:29<06:46,  3.73s/batch, examples=20, tokens=18861]Qwen4 FP8 calibration:  16%|█▌        | 20/128 [01:29<06:37,  3.68s/batch, examples=20, tokens=18861]Qwen4 FP8 calibration:  16%|█▌        | 20/128 [01:32<06:37,  3.68s/batch, examples=21, tokens=19600]Qwen4 FP8 calibration:  16%|█▋        | 21/128 [01:32<06:30,  3.65s/batch, examples=21, tokens=19600]Qwen4 FP8 calibration:  16%|█▋        | 21/128 [01:36<06:30,  3.65s/batch, examples=22, tokens=20338]Qwen4 FP8 calibration:  17%|█▋        | 22/128 [01:36<06:23,  3.62s/batch, examples=22, tokens=20338]Qwen4 FP8 calibration:  17%|█▋        | 22/128 [01:39<06:23,  3.62s/batch, examples=23, tokens=21074]Qwen4 FP8 calibration:  18%|█▊        | 23/128 [01:39<06:16,  3.59s/batch, examples=23, tokens=21074]Qwen4 FP8 calibration:  18%|█▊        | 23/128 [01:43<06:16,  3.59s/batch, examples=24, tokens=21799]Qwen4 FP8 calibration:  19%|█▉        | 24/128 [01:43<06:09,  3.55s/batch, examples=24, tokens=21799]Qwen4 FP8 calibration:  19%|█▉        | 24/128 [01:46<06:09,  3.55s/batch, examples=25, tokens=22519]Qwen4 FP8 calibration:  20%|█▉        | 25/128 [01:46<06:02,  3.52s/batch, examples=25, tokens=22519]Qwen4 FP8 calibration:  20%|█▉        | 25/128 [01:50<06:02,  3.52s/batch, examples=26, tokens=23236]Qwen4 FP8 calibration:  20%|██        | 26/128 [01:50<05:56,  3.50s/batch, examples=26, tokens=23236]Qwen4 FP8 calibration:  20%|██        | 26/128 [01:53<05:56,  3.50s/batch, examples=27, tokens=23950]Qwen4 FP8 calibration:  21%|██        | 27/128 [01:53<05:50,  3.47s/batch, examples=27, tokens=23950]Qwen4 FP8 calibration:  21%|██        | 27/128 [01:56<05:50,  3.47s/batch, examples=28, tokens=24663]Qwen4 FP8 calibration:  22%|██▏       | 28/128 [01:56<05:45,  3.45s/batch, examples=28, tokens=24663]Qwen4 FP8 calibration:  22%|██▏       | 28/128 [02:00<05:45,  3.45s/batch, examples=29, tokens=25369]Qwen4 FP8 calibration:  23%|██▎       | 29/128 [02:00<05:39,  3.43s/batch, examples=29, tokens=25369]Qwen4 FP8 calibration:  23%|██▎       | 29/128 [02:03<05:39,  3.43s/batch, examples=30, tokens=26062]Qwen4 FP8 calibration:  23%|██▎       | 30/128 [02:03<05:33,  3.40s/batch, examples=30, tokens=26062]Qwen4 FP8 calibration:  23%|██▎       | 30/128 [02:06<05:33,  3.40s/batch, examples=31, tokens=26751]Qwen4 FP8 calibration:  24%|██▍       | 31/128 [02:06<05:27,  3.38s/batch, examples=31, tokens=26751]Qwen4 FP8 calibration:  24%|██▍       | 31/128 [02:10<05:27,  3.38s/batch, examples=32, tokens=27431]Qwen4 FP8 calibration:  25%|██▌       | 32/128 [02:10<05:21,  3.35s/batch, examples=32, tokens=27431]Qwen4 FP8 calibration:  25%|██▌       | 32/128 [02:13<05:21,  3.35s/batch, examples=33, tokens=28107]Qwen4 FP8 calibration:  26%|██▌       | 33/128 [02:13<05:15,  3.32s/batch, examples=33, tokens=28107]Qwen4 FP8 calibration:  26%|██▌       | 33/128 [02:16<05:15,  3.32s/batch, examples=34, tokens=28775]Qwen4 FP8 calibration:  27%|██▋       | 34/128 [02:16<05:09,  3.29s/batch, examples=34, tokens=28775]Qwen4 FP8 calibration:  27%|██▋       | 34/128 [02:19<05:09,  3.29s/batch, examples=35, tokens=29442]Qwen4 FP8 calibration:  27%|██▋       | 35/128 [02:19<05:04,  3.27s/batch, examples=35, tokens=29442]Qwen4 FP8 calibration:  27%|██▋       | 35/128 [02:23<05:04,  3.27s/batch, examples=36, tokens=30109]Qwen4 FP8 calibration:  28%|██▊       | 36/128 [02:23<05:00,  3.26s/batch, examples=36, tokens=30109]Qwen4 FP8 calibration:  28%|██▊       | 36/128 [02:26<05:00,  3.26s/batch, examples=37, tokens=30766]Qwen4 FP8 calibration:  29%|██▉       | 37/128 [02:26<04:55,  3.25s/batch, examples=37, tokens=30766]Qwen4 FP8 calibration:  29%|██▉       | 37/128 [02:29<04:55,  3.25s/batch, examples=38, tokens=31418]Qwen4 FP8 calibration:  30%|██▉       | 38/128 [02:29<04:49,  3.22s/batch, examples=38, tokens=31418]Qwen4 FP8 calibration:  30%|██▉       | 38/128 [02:32<04:49,  3.22s/batch, examples=39, tokens=32065]Qwen4 FP8 calibration:  30%|███       | 39/128 [02:32<04:44,  3.20s/batch, examples=39, tokens=32065]Qwen4 FP8 calibration:  30%|███       | 39/128 [02:35<04:44,  3.20s/batch, examples=40, tokens=32711]Qwen4 FP8 calibration:  31%|███▏      | 40/128 [02:35<04:39,  3.18s/batch, examples=40, tokens=32711]Qwen4 FP8 calibration:  31%|███▏      | 40/128 [02:38<04:39,  3.18s/batch, examples=41, tokens=33349]Qwen4 FP8 calibration:  32%|███▏      | 41/128 [02:38<04:34,  3.15s/batch, examples=41, tokens=33349]Qwen4 FP8 calibration:  32%|███▏      | 41/128 [02:41<04:34,  3.15s/batch, examples=42, tokens=33984]Qwen4 FP8 calibration:  33%|███▎      | 42/128 [02:41<04:29,  3.13s/batch, examples=42, tokens=33984]Qwen4 FP8 calibration:  33%|███▎      | 42/128 [02:45<04:29,  3.13s/batch, examples=43, tokens=34612]Qwen4 FP8 calibration:  34%|███▎      | 43/128 [02:45<04:24,  3.11s/batch, examples=43, tokens=34612]Qwen4 FP8 calibration:  34%|███▎      | 43/128 [02:48<04:24,  3.11s/batch, examples=44, tokens=35224]Qwen4 FP8 calibration:  34%|███▍      | 44/128 [02:48<04:18,  3.08s/batch, examples=44, tokens=35224]Qwen4 FP8 calibration:  34%|███▍      | 44/128 [02:51<04:18,  3.08s/batch, examples=45, tokens=35836]Qwen4 FP8 calibration:  35%|███▌      | 45/128 [02:51<04:13,  3.05s/batch, examples=45, tokens=35836]Qwen4 FP8 calibration:  35%|███▌      | 45/128 [02:53<04:13,  3.05s/batch, examples=46, tokens=36446]Qwen4 FP8 calibration:  36%|███▌      | 46/128 [02:53<04:08,  3.03s/batch, examples=46, tokens=36446]Qwen4 FP8 calibration:  36%|███▌      | 46/128 [02:56<04:08,  3.03s/batch, examples=47, tokens=37048]Qwen4 FP8 calibration:  37%|███▋      | 47/128 [02:56<04:03,  3.01s/batch, examples=47, tokens=37048]Qwen4 FP8 calibration:  37%|███▋      | 47/128 [02:59<04:03,  3.01s/batch, examples=48, tokens=37635]Qwen4 FP8 calibration:  38%|███▊      | 48/128 [02:59<03:58,  2.98s/batch, examples=48, tokens=37635]Qwen4 FP8 calibration:  38%|███▊      | 48/128 [03:02<03:58,  2.98s/batch, examples=49, tokens=38214]Qwen4 FP8 calibration:  38%|███▊      | 49/128 [03:02<03:52,  2.94s/batch, examples=49, tokens=38214]Qwen4 FP8 calibration:  38%|███▊      | 49/128 [03:05<03:52,  2.94s/batch, examples=50, tokens=38793]Qwen4 FP8 calibration:  39%|███▉      | 50/128 [03:05<03:47,  2.92s/batch, examples=50, tokens=38793]Qwen4 FP8 calibration:  39%|███▉      | 50/128 [03:08<03:47,  2.92s/batch, examples=51, tokens=39359]Qwen4 FP8 calibration:  40%|███▉      | 51/128 [03:08<03:42,  2.89s/batch, examples=51, tokens=39359]Qwen4 FP8 calibration:  40%|███▉      | 51/128 [03:11<03:42,  2.89s/batch, examples=52, tokens=39923]Qwen4 FP8 calibration:  41%|████      | 52/128 [03:11<03:37,  2.87s/batch, examples=52, tokens=39923]Qwen4 FP8 calibration:  41%|████      | 52/128 [03:14<03:37,  2.87s/batch, examples=53, tokens=40483]Qwen4 FP8 calibration:  41%|████▏     | 53/128 [03:14<03:33,  2.84s/batch, examples=53, tokens=40483]Qwen4 FP8 calibration:  41%|████▏     | 53/128 [03:16<03:33,  2.84s/batch, examples=54, tokens=41041]Qwen4 FP8 calibration:  42%|████▏     | 54/128 [03:16<03:29,  2.83s/batch, examples=54, tokens=41041]Qwen4 FP8 calibration:  42%|████▏     | 54/128 [03:19<03:29,  2.83s/batch, examples=55, tokens=41596]Qwen4 FP8 calibration:  43%|████▎     | 55/128 [03:19<03:25,  2.81s/batch, examples=55, tokens=41596]Qwen4 FP8 calibration:  43%|████▎     | 55/128 [03:22<03:25,  2.81s/batch, examples=56, tokens=42149]Qwen4 FP8 calibration:  44%|████▍     | 56/128 [03:22<03:21,  2.80s/batch, examples=56, tokens=42149]Qwen4 FP8 calibration:  44%|████▍     | 56/128 [03:25<03:21,  2.80s/batch, examples=57, tokens=42694]Qwen4 FP8 calibration:  45%|████▍     | 57/128 [03:25<03:17,  2.78s/batch, examples=57, tokens=42694]Qwen4 FP8 calibration:  45%|████▍     | 57/128 [03:27<03:17,  2.78s/batch, examples=58, tokens=43238]Qwen4 FP8 calibration:  45%|████▌     | 58/128 [03:27<03:13,  2.77s/batch, examples=58, tokens=43238]Qwen4 FP8 calibration:  45%|████▌     | 58/128 [03:30<03:13,  2.77s/batch, examples=59, tokens=43781]Qwen4 FP8 calibration:  46%|████▌     | 59/128 [03:30<03:09,  2.75s/batch, examples=59, tokens=43781]Qwen4 FP8 calibration:  46%|████▌     | 59/128 [03:33<03:09,  2.75s/batch, examples=60, tokens=44324]Qwen4 FP8 calibration:  47%|████▋     | 60/128 [03:33<03:07,  2.75s/batch, examples=60, tokens=44324]Qwen4 FP8 calibration:  47%|████▋     | 60/128 [03:35<03:07,  2.75s/batch, examples=61, tokens=44851]Qwen4 FP8 calibration:  48%|████▊     | 61/128 [03:35<03:02,  2.73s/batch, examples=61, tokens=44851]Qwen4 FP8 calibration:  48%|████▊     | 61/128 [03:38<03:02,  2.73s/batch, examples=62, tokens=45378]Qwen4 FP8 calibration:  48%|████▊     | 62/128 [03:38<02:58,  2.71s/batch, examples=62, tokens=45378]Qwen4 FP8 calibration:  48%|████▊     | 62/128 [03:41<02:58,  2.71s/batch, examples=63, tokens=45886]Qwen4 FP8 calibration:  49%|████▉     | 63/128 [03:41<02:53,  2.67s/batch, examples=63, tokens=45886]Qwen4 FP8 calibration:  49%|████▉     | 63/128 [03:43<02:53,  2.67s/batch, examples=64, tokens=46393]Saved calibration checkpoint: /home/ubuntu/ochougul/reap-normal-seap/artifacts/hope_validation/ours/calibration_state_checkpoint_000000064.pt (packed_sequences=64, tokens=46393)
+Qwen4 FP8 calibration:  50%|█████     | 64/128 [03:51<05:09,  4.83s/batch, examples=64, tokens=46393]Qwen4 FP8 calibration:  50%|█████     | 64/128 [03:53<05:09,  4.83s/batch, examples=65, tokens=46883]Qwen4 FP8 calibration:  51%|█████     | 65/128 [03:53<04:20,  4.13s/batch, examples=65, tokens=46883]Qwen4 FP8 calibration:  51%|█████     | 65/128 [03:56<04:20,  4.13s/batch, examples=66, tokens=47372]Qwen4 FP8 calibration:  52%|█████▏    | 66/128 [03:56<03:45,  3.64s/batch, examples=66, tokens=47372]Qwen4 FP8 calibration:  52%|█████▏    | 66/128 [03:58<03:45,  3.64s/batch, examples=67, tokens=47859]Qwen4 FP8 calibration:  52%|█████▏    | 67/128 [03:58<03:20,  3.29s/batch, examples=67, tokens=47859]Qwen4 FP8 calibration:  52%|█████▏    | 67/128 [04:00<03:20,  3.29s/batch, examples=68, tokens=48332]Qwen4 FP8 calibration:  53%|█████▎    | 68/128 [04:00<03:02,  3.03s/batch, examples=68, tokens=48332]Qwen4 FP8 calibration:  53%|█████▎    | 68/128 [04:03<03:02,  3.03s/batch, examples=69, tokens=48805]Qwen4 FP8 calibration:  54%|█████▍    | 69/128 [04:03<02:51,  2.91s/batch, examples=69, tokens=48805]Qwen4 FP8 calibration:  54%|█████▍    | 69/128 [04:06<02:51,  2.91s/batch, examples=70, tokens=49276]Qwen4 FP8 calibration:  55%|█████▍    | 70/128 [04:06<02:49,  2.92s/batch, examples=70, tokens=49276]Qwen4 FP8 calibration:  55%|█████▍    | 70/128 [04:08<02:49,  2.92s/batch, examples=71, tokens=49741]Qwen4 FP8 calibration:  55%|█████▌    | 71/128 [04:08<02:37,  2.76s/batch, examples=71, tokens=49741]Qwen4 FP8 calibration:  55%|█████▌    | 71/128 [04:11<02:37,  2.76s/batch, examples=72, tokens=50203]Qwen4 FP8 calibration:  56%|█████▋    | 72/128 [04:11<02:27,  2.64s/batch, examples=72, tokens=50203]Qwen4 FP8 calibration:  56%|█████▋    | 72/128 [04:13<02:27,  2.64s/batch, examples=73, tokens=50663]Qwen4 FP8 calibration:  57%|█████▋    | 73/128 [04:13<02:20,  2.55s/batch, examples=73, tokens=50663]Qwen4 FP8 calibration:  57%|█████▋    | 73/128 [04:15<02:20,  2.55s/batch, examples=74, tokens=51123]Qwen4 FP8 calibration:  58%|█████▊    | 74/128 [04:15<02:14,  2.49s/batch, examples=74, tokens=51123]Qwen4 FP8 calibration:  58%|█████▊    | 74/128 [04:18<02:14,  2.49s/batch, examples=75, tokens=51583]Qwen4 FP8 calibration:  59%|█████▊    | 75/128 [04:18<02:09,  2.45s/batch, examples=75, tokens=51583]Qwen4 FP8 calibration:  59%|█████▊    | 75/128 [04:20<02:09,  2.45s/batch, examples=76, tokens=52038]Qwen4 FP8 calibration:  59%|█████▉    | 76/128 [04:20<02:05,  2.42s/batch, examples=76, tokens=52038]Qwen4 FP8 calibration:  59%|█████▉    | 76/128 [04:22<02:05,  2.42s/batch, examples=77, tokens=52486]Qwen4 FP8 calibration:  60%|██████    | 77/128 [04:22<02:01,  2.39s/batch, examples=77, tokens=52486]Qwen4 FP8 calibration:  60%|██████    | 77/128 [04:25<02:01,  2.39s/batch, examples=78, tokens=52932]Qwen4 FP8 calibration:  61%|██████    | 78/128 [04:25<01:58,  2.36s/batch, examples=78, tokens=52932]Qwen4 FP8 calibration:  61%|██████    | 78/128 [04:27<01:58,  2.36s/batch, examples=79, tokens=53377]Qwen4 FP8 calibration:  62%|██████▏   | 79/128 [04:27<01:54,  2.34s/batch, examples=79, tokens=53377]Qwen4 FP8 calibration:  62%|██████▏   | 79/128 [04:29<01:54,  2.34s/batch, examples=80, tokens=53817]Qwen4 FP8 calibration:  62%|██████▎   | 80/128 [04:29<01:51,  2.32s/batch, examples=80, tokens=53817]Qwen4 FP8 calibration:  62%|██████▎   | 80/128 [04:32<01:51,  2.32s/batch, examples=81, tokens=54256]Qwen4 FP8 calibration:  63%|██████▎   | 81/128 [04:32<01:48,  2.31s/batch, examples=81, tokens=54256]Qwen4 FP8 calibration:  63%|██████▎   | 81/128 [04:34<01:48,  2.31s/batch, examples=82, tokens=54687]Qwen4 FP8 calibration:  64%|██████▍   | 82/128 [04:34<01:45,  2.29s/batch, examples=82, tokens=54687]Qwen4 FP8 calibration:  64%|██████▍   | 82/128 [04:36<01:45,  2.29s/batch, examples=83, tokens=55116]Qwen4 FP8 calibration:  65%|██████▍   | 83/128 [04:36<01:42,  2.27s/batch, examples=83, tokens=55116]Qwen4 FP8 calibration:  65%|██████▍   | 83/128 [04:38<01:42,  2.27s/batch, examples=84, tokens=55543]Qwen4 FP8 calibration:  66%|██████▌   | 84/128 [04:38<01:39,  2.26s/batch, examples=84, tokens=55543]Qwen4 FP8 calibration:  66%|██████▌   | 84/128 [04:41<01:39,  2.26s/batch, examples=85, tokens=55969]Qwen4 FP8 calibration:  66%|██████▋   | 85/128 [04:41<01:36,  2.25s/batch, examples=85, tokens=55969]Qwen4 FP8 calibration:  66%|██████▋   | 85/128 [04:43<01:36,  2.25s/batch, examples=86, tokens=56388]Qwen4 FP8 calibration:  67%|██████▋   | 86/128 [04:43<01:33,  2.23s/batch, examples=86, tokens=56388]Qwen4 FP8 calibration:  67%|██████▋   | 86/128 [04:45<01:33,  2.23s/batch, examples=87, tokens=56807]Qwen4 FP8 calibration:  68%|██████▊   | 87/128 [04:45<01:31,  2.22s/batch, examples=87, tokens=56807]Qwen4 FP8 calibration:  68%|██████▊   | 87/128 [04:47<01:31,  2.22s/batch, examples=88, tokens=57221]Qwen4 FP8 calibration:  69%|██████▉   | 88/128 [04:47<01:28,  2.21s/batch, examples=88, tokens=57221]Qwen4 FP8 calibration:  69%|██████▉   | 88/128 [04:49<01:28,  2.21s/batch, examples=89, tokens=57634]Qwen4 FP8 calibration:  70%|██████▉   | 89/128 [04:49<01:25,  2.19s/batch, examples=89, tokens=57634]Qwen4 FP8 calibration:  70%|██████▉   | 89/128 [04:51<01:25,  2.19s/batch, examples=90, tokens=58044]Qwen4 FP8 calibration:  70%|███████   | 90/128 [04:51<01:22,  2.18s/batch, examples=90, tokens=58044]Qwen4 FP8 calibration:  70%|███████   | 90/128 [04:54<01:22,  2.18s/batch, examples=91, tokens=58451]Qwen4 FP8 calibration:  71%|███████   | 91/128 [04:54<01:20,  2.17s/batch, examples=91, tokens=58451]Qwen4 FP8 calibration:  71%|███████   | 91/128 [04:56<01:20,  2.17s/batch, examples=92, tokens=58854]Qwen4 FP8 calibration:  72%|███████▏  | 92/128 [04:56<01:17,  2.16s/batch, examples=92, tokens=58854]Qwen4 FP8 calibration:  72%|███████▏  | 92/128 [04:58<01:17,  2.16s/batch, examples=93, tokens=59253]Qwen4 FP8 calibration:  73%|███████▎  | 93/128 [04:58<01:14,  2.14s/batch, examples=93, tokens=59253]Qwen4 FP8 calibration:  73%|███████▎  | 93/128 [05:00<01:14,  2.14s/batch, examples=94, tokens=59651]Qwen4 FP8 calibration:  73%|███████▎  | 94/128 [05:00<01:12,  2.13s/batch, examples=94, tokens=59651]Qwen4 FP8 calibration:  73%|███████▎  | 94/128 [05:02<01:12,  2.13s/batch, examples=95, tokens=6e+4] Qwen4 FP8 calibration:  74%|███████▍  | 95/128 [05:02<01:09,  2.11s/batch, examples=95, tokens=6e+4]Qwen4 FP8 calibration:  74%|███████▍  | 95/128 [05:04<01:09,  2.11s/batch, examples=96, tokens=60429]Qwen4 FP8 calibration:  75%|███████▌  | 96/128 [05:04<01:07,  2.09s/batch, examples=96, tokens=60429]Qwen4 FP8 calibration:  75%|███████▌  | 96/128 [05:06<01:07,  2.09s/batch, examples=97, tokens=60806]Qwen4 FP8 calibration:  76%|███████▌  | 97/128 [05:06<01:04,  2.07s/batch, examples=97, tokens=60806]Qwen4 FP8 calibration:  76%|███████▌  | 97/128 [05:08<01:04,  2.07s/batch, examples=98, tokens=61182]Qwen4 FP8 calibration:  77%|███████▋  | 98/128 [05:08<01:01,  2.05s/batch, examples=98, tokens=61182]Qwen4 FP8 calibration:  77%|███████▋  | 98/128 [05:10<01:01,  2.05s/batch, examples=99, tokens=61557]Qwen4 FP8 calibration:  77%|███████▋  | 99/128 [05:10<00:59,  2.04s/batch, examples=99, tokens=61557]Qwen4 FP8 calibration:  77%|███████▋  | 99/128 [05:12<00:59,  2.04s/batch, examples=100, tokens=61923]Qwen4 FP8 calibration:  78%|███████▊  | 100/128 [05:12<00:56,  2.02s/batch, examples=100, tokens=61923]Qwen4 FP8 calibration:  78%|███████▊  | 100/128 [05:14<00:56,  2.02s/batch, examples=101, tokens=62288]Qwen4 FP8 calibration:  79%|███████▉  | 101/128 [05:14<00:54,  2.02s/batch, examples=101, tokens=62288]Qwen4 FP8 calibration:  79%|███████▉  | 101/128 [05:16<00:54,  2.02s/batch, examples=102, tokens=62636]Qwen4 FP8 calibration:  80%|███████▉  | 102/128 [05:16<00:51,  2.00s/batch, examples=102, tokens=62636]Qwen4 FP8 calibration:  80%|███████▉  | 102/128 [05:18<00:51,  2.00s/batch, examples=103, tokens=62983]Qwen4 FP8 calibration:  80%|████████  | 103/128 [05:18<00:49,  1.97s/batch, examples=103, tokens=62983]Qwen4 FP8 calibration:  80%|████████  | 103/128 [05:20<00:49,  1.97s/batch, examples=104, tokens=63315]Qwen4 FP8 calibration:  81%|████████▏ | 104/128 [05:20<00:46,  1.93s/batch, examples=104, tokens=63315]Qwen4 FP8 calibration:  81%|████████▏ | 104/128 [05:22<00:46,  1.93s/batch, examples=105, tokens=63646]Qwen4 FP8 calibration:  82%|████████▏ | 105/128 [05:22<00:43,  1.90s/batch, examples=105, tokens=63646]Qwen4 FP8 calibration:  82%|████████▏ | 105/128 [05:23<00:43,  1.90s/batch, examples=106, tokens=63975]Qwen4 FP8 calibration:  83%|████████▎ | 106/128 [05:23<00:41,  1.88s/batch, examples=106, tokens=63975]Qwen4 FP8 calibration:  83%|████████▎ | 106/128 [05:25<00:41,  1.88s/batch, examples=107, tokens=64294]Qwen4 FP8 calibration:  84%|████████▎ | 107/128 [05:25<00:38,  1.85s/batch, examples=107, tokens=64294]Qwen4 FP8 calibration:  84%|████████▎ | 107/128 [05:27<00:38,  1.85s/batch, examples=108, tokens=64607]Qwen4 FP8 calibration:  84%|████████▍ | 108/128 [05:27<00:36,  1.82s/batch, examples=108, tokens=64607]Qwen4 FP8 calibration:  84%|████████▍ | 108/128 [05:29<00:36,  1.82s/batch, examples=109, tokens=64912]Qwen4 FP8 calibration:  85%|████████▌ | 109/128 [05:29<00:33,  1.79s/batch, examples=109, tokens=64912]Qwen4 FP8 calibration:  85%|████████▌ | 109/128 [05:30<00:33,  1.79s/batch, examples=110, tokens=65208]Qwen4 FP8 calibration:  86%|████████▌ | 110/128 [05:30<00:31,  1.76s/batch, examples=110, tokens=65208]Qwen4 FP8 calibration:  86%|████████▌ | 110/128 [05:32<00:31,  1.76s/batch, examples=111, tokens=65491]Qwen4 FP8 calibration:  87%|████████▋ | 111/128 [05:32<00:29,  1.72s/batch, examples=111, tokens=65491]Qwen4 FP8 calibration:  87%|████████▋ | 111/128 [05:34<00:29,  1.72s/batch, examples=112, tokens=65762]Qwen4 FP8 calibration:  88%|████████▊ | 112/128 [05:34<00:26,  1.68s/batch, examples=112, tokens=65762]Qwen4 FP8 calibration:  88%|████████▊ | 112/128 [05:35<00:26,  1.68s/batch, examples=113, tokens=66029]Qwen4 FP8 calibration:  88%|████████▊ | 113/128 [05:35<00:24,  1.64s/batch, examples=113, tokens=66029]Qwen4 FP8 calibration:  88%|████████▊ | 113/128 [05:37<00:24,  1.64s/batch, examples=114, tokens=66296]Qwen4 FP8 calibration:  89%|████████▉ | 114/128 [05:37<00:22,  1.62s/batch, examples=114, tokens=66296]Qwen4 FP8 calibration:  89%|████████▉ | 114/128 [05:38<00:22,  1.62s/batch, examples=115, tokens=66559]Qwen4 FP8 calibration:  90%|████████▉ | 115/128 [05:38<00:20,  1.59s/batch, examples=115, tokens=66559]Qwen4 FP8 calibration:  90%|████████▉ | 115/128 [05:40<00:20,  1.59s/batch, examples=116, tokens=66812]Qwen4 FP8 calibration:  91%|█████████ | 116/128 [05:40<00:18,  1.57s/batch, examples=116, tokens=66812]Qwen4 FP8 calibration:  91%|█████████ | 116/128 [05:41<00:18,  1.57s/batch, examples=117, tokens=67064]Qwen4 FP8 calibration:  91%|█████████▏| 117/128 [05:41<00:17,  1.55s/batch, examples=117, tokens=67064]Qwen4 FP8 calibration:  91%|█████████▏| 117/128 [05:43<00:17,  1.55s/batch, examples=118, tokens=67316]Qwen4 FP8 calibration:  92%|█████████▏| 118/128 [05:43<00:15,  1.53s/batch, examples=118, tokens=67316]Qwen4 FP8 calibration:  92%|█████████▏| 118/128 [05:44<00:15,  1.53s/batch, examples=119, tokens=67549]Qwen4 FP8 calibration:  93%|█████████▎| 119/128 [05:44<00:13,  1.50s/batch, examples=119, tokens=67549]Qwen4 FP8 calibration:  93%|█████████▎| 119/128 [05:46<00:13,  1.50s/batch, examples=120, tokens=67780]Qwen4 FP8 calibration:  94%|█████████▍| 120/128 [05:46<00:11,  1.47s/batch, examples=120, tokens=67780]Qwen4 FP8 calibration:  94%|█████████▍| 120/128 [05:47<00:11,  1.47s/batch, examples=121, tokens=68009]Qwen4 FP8 calibration:  95%|█████████▍| 121/128 [05:47<00:10,  1.45s/batch, examples=121, tokens=68009]Qwen4 FP8 calibration:  95%|█████████▍| 121/128 [05:48<00:10,  1.45s/batch, examples=122, tokens=68225]Qwen4 FP8 calibration:  95%|█████████▌| 122/128 [05:48<00:08,  1.42s/batch, examples=122, tokens=68225]Qwen4 FP8 calibration:  95%|█████████▌| 122/128 [05:50<00:08,  1.42s/batch, examples=123, tokens=68425]Qwen4 FP8 calibration:  96%|█████████▌| 123/128 [05:50<00:06,  1.38s/batch, examples=123, tokens=68425]Qwen4 FP8 calibration:  96%|█████████▌| 123/128 [05:51<00:06,  1.38s/batch, examples=124, tokens=68617]Qwen4 FP8 calibration:  97%|█████████▋| 124/128 [05:51<00:05,  1.34s/batch, examples=124, tokens=68617]Qwen4 FP8 calibration:  97%|█████████▋| 124/128 [05:52<00:05,  1.34s/batch, examples=125, tokens=68809]Qwen4 FP8 calibration:  98%|█████████▊| 125/128 [05:52<00:03,  1.31s/batch, examples=125, tokens=68809]Qwen4 FP8 calibration:  98%|█████████▊| 125/128 [05:53<00:03,  1.31s/batch, examples=126, tokens=68995]Qwen4 FP8 calibration:  98%|█████████▊| 126/128 [05:53<00:02,  1.29s/batch, examples=126, tokens=68995]Qwen4 FP8 calibration:  98%|█████████▊| 126/128 [05:54<00:02,  1.29s/batch, examples=127, tokens=69171]Qwen4 FP8 calibration:  99%|█████████▉| 127/128 [05:54<00:01,  1.26s/batch, examples=127, tokens=69171]Qwen4 FP8 calibration:  99%|█████████▉| 127/128 [05:56<00:01,  1.26s/batch, examples=128, tokens=69342]Saved calibration checkpoint: /home/ubuntu/ochougul/reap-normal-seap/artifacts/hope_validation/ours/calibration_state_checkpoint_000000128.pt (packed_sequences=128, tokens=69342)
+Qwen4 FP8 calibration: 100%|██████████| 128/128 [06:02<00:00,  3.03s/batch, examples=128, tokens=69342]Qwen4 FP8 calibration: 100%|██████████| 128/128 [06:02<00:00,  2.83s/batch, examples=128, tokens=69342]
+{
+  "model_path": "/home/ubuntu/hf_cache/models--Qwen--Qwen3.8-Flash-Next-FP8/snapshots/236dfdf285828023ca3bcd3f37366c58a3469b13",
+  "model_type": "qwen4_exp",
+  "dataset_name": "theblackcat102/evol-codealpaca-v1",
+  "split": "train",
+  "max_samples": 12228,
+  "prepared_calibration_data": "/home/ubuntu/ochougul/reap-normal-seap/artifacts/qwen3.8_flash_next_rp_exp/calibration/tokenized_examples.pt",
+  "diagnostic_limit_samples": 128,
+  "retained_examples": 128,
+  "max_packed_sequences": 12228,
+  "retained_packed_sequences": 128,
+  "pack_samples": false,
+  "checkpoint_every_packed_sequences": 64,
+  "total_tokens": 69342,
+  "batch_size": 1,
+  "forward_batch_size": 1,
+  "max_batch_tokens": null,
+  "sort_by_length": true,
+  "resumed_from_checkpoint": null,
+  "resumed_examples": 0,
+  "resume_router_noise_rng": null,
+  "model_max_length": 16384,
+  "seed": 42,
+  "experts_implementation": {
+    "": "grouped_mm",
+    "vision_config": "grouped_mm",
+    "text_config": "grouped_mm"
+  },
+  "variance_multipliers": [
+    1.0,
+    2.0
+  ],
+  "capture": {
+    "router_noise": "gaussian, std = sqrt(var(hidden over features) * multiplier); one shared torch cuda generator seeded with `seed`; both stability definitions use the same draws; generator state is checkpointed",
+    "selection_loss_stability": "router_stability/router_stability_accumulators.npz (selection_lost_count etc., axis 0 = variance_multipliers)",
+    "rank_displacement": {
+      "enabled": true,
+      "file": "rank_displacement_state.pt",
+      "variance_multipliers": [
+        1.0,
+        2.0
+      ],
+      "deltas": [
+        1.0,
+        2.0,
+        4.0
+      ],
+      "definition": "stability_sum[m,d,i] = sum over tokens where i is originally selected of exp(-max(0, |rank_pert-rank_orig| - delta_d)); score = stability_sum / original_selected_count; ranks are exact 1-based ranks among all experts of softmax(router logits, float32), ties -> lower expert id first; original rank of j-th selected expert = j+1",
+      "histogram_bins": "displacement 0..63 and >=64 (last bin) per [m, expert]"
+    },
+    "capture_extras": {
+      "file": "capture_extras.pt",
+      "merge_outputs": true,
+      "per_example": true,
+      "gate_weight": "REAP's weight: softmax over all experts renormalised over the selected top-k (clamped at eps), as used by update_pruning_state_from_routed_outputs"
+    },
+    "hope": {
+      "enabled": true,
+      "file": "hope_state.pt",
+      "upstream": "awslabs/HOPE",
+      "upstream_commit": "f335c52d6dd2e97a3d2611c08b950386d43fb529",
+      "definition": "per layer, over the K selected routed experts of each valid token: g = routing weight multiplied into the expert output (router top_k_weights x routed_scaling_factor, the real unperturbed route), n = float32 L2 norm of the unscaled routed expert output (no shared expert); norm_prod_sums[i,j] += g_i g_j n_i n_j (i!=j, both orders), [i,i] += g_i^2 n_i^2; coselect_counts[i,j] += 1, [i,i] += 1 per routed token; F = norm_prod_sums / coselect_counts (0 where count 0)",
+      "ep": "dense [tokens,K] norm table all-reduced per layer call; all ranks hold identical stats, rank 0 saves"
+    },
+    "limit_longest": 0
+  },
+  "max_sequence_length": 1548,
+  "peak_memory_allocated_gib": {
+    "cuda:0": 32.85256338119507,
+    "cuda:1": 31.60011625289917,
+    "cuda:2": 34.17738151550293,
+    "cuda:3": 30.22393274307251
+  },
+  "batch_records": [
+    {
+      "batch": 0,
+      "rows": 1,
+      "padded_length": 1548,
+      "seconds": 8.386679038405418
+    },
+    {
+      "batch": 1,
+      "rows": 1,
+      "padded_length": 1353,
+      "seconds": 6.094942665658891
+    },
+    {
+      "batch": 2,
+      "rows": 1,
+      "padded_length": 1169,
+      "seconds": 5.344007947482169
+    },
+    {
+      "batch": 3,
+      "rows": 1,
+      "padded_length": 1068,
+      "seconds": 4.868131334893405
+    },
+    {
+      "batch": 4,
+      "rows": 1,
+      "padded_length": 1006,
+      "seconds": 4.632088916376233
+    },
+    {
+      "batch": 5,
+      "rows": 1,
+      "padded_length": 974,
+      "seconds": 4.493231010623276
+    },
+    {
+      "batch": 6,
+      "rows": 1,
+      "padded_length": 925,
+      "seconds": 4.2985088331624866
+    },
+    {
+      "batch": 7,
+      "rows": 1,
+      "padded_length": 915,
+      "seconds": 4.236148024909198
+    },
+    {
+      "batch": 8,
+      "rows": 1,
+      "padded_length": 912,
+      "seconds": 4.2522927187383175
+    },
+    {
+      "batch": 9,
+      "rows": 1,
+      "padded_length": 910,
+      "seconds": 4.287967232055962
+    },
+    {
+      "batch": 10,
+      "rows": 1,
+      "padded_length": 892,
+      "seconds": 4.173355996608734
+    },
+    {
+      "batch": 11,
+      "rows": 1,
+      "padded_length": 890,
+      "seconds": 4.136950641870499
+    },
+    {
+      "batch": 12,
+      "rows": 1,
+      "padded_length": 871,
+      "seconds": 4.069382690824568
+    },
+    {
+      "batch": 13,
+      "rows": 1,
+      "padded_length": 798,
+      "seconds": 3.7977272598072886
+    },
+    {
+      "batch": 14,
+      "rows": 1,
+      "padded_length": 789,
+      "seconds": 3.753096849657595
+    },
+    {
+      "batch": 15,
+      "rows": 1,
+      "padded_length": 783,
+      "seconds": 3.6972565753385425
+    },
+    {
+      "batch": 16,
+      "rows": 1,
+      "padded_length": 781,
+      "seconds": 3.7038698997348547
+    },
+    {
+      "batch": 17,
+      "rows": 1,
+      "padded_length": 775,
+      "seconds": 3.6574542755261064
+    },
+    {
+      "batch": 18,
+      "rows": 1,
+      "padded_length": 752,
+      "seconds": 3.5919494945555925
+    },
+    {
+      "batch": 19,
+      "rows": 1,
+      "padded_length": 750,
+      "seconds": 3.5708524640649557
+    },
+    {
+      "batch": 20,
+      "rows": 1,
+      "padded_length": 739,
+      "seconds": 3.57089014723897
+    },
+    {
+      "batch": 21,
+      "rows": 1,
+      "padded_length": 738,
+      "seconds": 3.5530218426138163
+    },
+    {
+      "batch": 22,
+      "rows": 1,
+      "padded_length": 736,
+      "seconds": 3.514704612083733
+    },
+    {
+      "batch": 23,
+      "rows": 1,
+      "padded_length": 725,
+      "seconds": 3.4683176949620247
+    },
+    {
+      "batch": 24,
+      "rows": 1,
+      "padded_length": 720,
+      "seconds": 3.4552987264469266
+    },
+    {
+      "batch": 25,
+      "rows": 1,
+      "padded_length": 717,
+      "seconds": 3.430500074289739
+    },
+    {
+      "batch": 26,
+      "rows": 1,
+      "padded_length": 714,
+      "seconds": 3.415600860491395
+    },
+    {
+      "batch": 27,
+      "rows": 1,
+      "padded_length": 713,
+      "seconds": 3.415634357370436
+    },
+    {
+      "batch": 28,
+      "rows": 1,
+      "padded_length": 706,
+      "seconds": 3.3706095134839416
+    },
+    {
+      "batch": 29,
+      "rows": 1,
+      "padded_length": 693,
+      "seconds": 3.342086379416287
+    },
+    {
+      "batch": 30,
+      "rows": 1,
+      "padded_length": 689,
+      "seconds": 3.312478776089847
+    },
+    {
+      "batch": 31,
+      "rows": 1,
+      "padded_length": 680,
+      "seconds": 3.280652186833322
+    },
+    {
+      "batch": 32,
+      "rows": 1,
+      "padded_length": 676,
+      "seconds": 3.2539064586162567
+    },
+    {
+      "batch": 33,
+      "rows": 1,
+      "padded_length": 668,
+      "seconds": 3.234135275706649
+    },
+    {
+      "batch": 34,
+      "rows": 1,
+      "padded_length": 667,
+      "seconds": 3.2203848054632545
+    },
+    {
+      "batch": 35,
+      "rows": 1,
+      "padded_length": 667,
+      "seconds": 3.238901955075562
+    },
+    {
+      "batch": 36,
+      "rows": 1,
+      "padded_length": 657,
+      "seconds": 3.2058006953448057
+    },
+    {
+      "batch": 37,
+      "rows": 1,
+      "padded_length": 652,
+      "seconds": 3.1637583011761308
+    },
+    {
+      "batch": 38,
+      "rows": 1,
+      "padded_length": 647,
+      "seconds": 3.1361454725265503
+    },
+    {
+      "batch": 39,
+      "rows": 1,
+      "padded_length": 646,
+      "seconds": 3.127989503555
+    },
+    {
+      "batch": 40,
+      "rows": 1,
+      "padded_length": 638,
+      "seconds": 3.1066334154456854
+    },
+    {
+      "batch": 41,
+      "rows": 1,
+      "padded_length": 635,
+      "seconds": 3.083806580863893
+    },
+    {
+      "batch": 42,
+      "rows": 1,
+      "padded_length": 628,
+      "seconds": 3.0587466210126877
+    },
+    {
+      "batch": 43,
+      "rows": 1,
+      "padded_length": 612,
+      "seconds": 3.0066398605704308
+    },
+    {
+      "batch": 44,
+      "rows": 1,
+      "padded_length": 612,
+      "seconds": 2.992208804935217
+    },
+    {
+      "batch": 45,
+      "rows": 1,
+      "padded_length": 610,
+      "seconds": 2.98484309297055
+    },
+    {
+      "batch": 46,
+      "rows": 1,
+      "padded_length": 602,
+      "seconds": 2.960211888886988
+    },
+    {
+      "batch": 47,
+      "rows": 1,
+      "padded_length": 587,
+      "seconds": 2.8992524603381753
+    },
+    {
+      "batch": 48,
+      "rows": 1,
+      "padded_length": 579,
+      "seconds": 2.863611552864313
+    },
+    {
+      "batch": 49,
+      "rows": 1,
+      "padded_length": 579,
+      "seconds": 2.8653201032429934
+    },
+    {
+      "batch": 50,
+      "rows": 1,
+      "padded_length": 566,
+      "seconds": 2.8170707281678915
+    },
+    {
+      "batch": 51,
+      "rows": 1,
+      "padded_length": 564,
+      "seconds": 2.8096294198185205
+    },
+    {
+      "batch": 52,
+      "rows": 1,
+      "padded_length": 560,
+      "seconds": 2.7950419280678034
+    },
+    {
+      "batch": 53,
+      "rows": 1,
+      "padded_length": 558,
+      "seconds": 2.782087371684611
+    },
+    {
+      "batch": 54,
+      "rows": 1,
+      "padded_length": 555,
+      "seconds": 2.7801952064037323
+    },
+    {
+      "batch": 55,
+      "rows": 1,
+      "padded_length": 553,
+      "seconds": 2.769792912527919
+    },
+    {
+      "batch": 56,
+      "rows": 1,
+      "padded_length": 545,
+      "seconds": 2.7331038350239396
+    },
+    {
+      "batch": 57,
+      "rows": 1,
+      "padded_length": 544,
+      "seconds": 2.735534287057817
+    },
+    {
+      "batch": 58,
+      "rows": 1,
+      "padded_length": 543,
+      "seconds": 2.711619483307004
+    },
+    {
+      "batch": 59,
+      "rows": 1,
+      "padded_length": 543,
+      "seconds": 2.7651061853393912
+    },
+    {
+      "batch": 60,
+      "rows": 1,
+      "padded_length": 527,
+      "seconds": 2.664104526862502
+    },
+    {
+      "batch": 61,
+      "rows": 1,
+      "padded_length": 527,
+      "seconds": 2.6587911918759346
+    },
+    {
+      "batch": 62,
+      "rows": 1,
+      "padded_length": 508,
+      "seconds": 2.5929141407832503
+    },
+    {
+      "batch": 63,
+      "rows": 1,
+      "padded_length": 507,
+      "seconds": 2.583866437897086
+    },
+    {
+      "batch": 64,
+      "rows": 1,
+      "padded_length": 490,
+      "seconds": 2.501187290996313
+    },
+    {
+      "batch": 65,
+      "rows": 1,
+      "padded_length": 489,
+      "seconds": 2.4866729881614447
+    },
+    {
+      "batch": 66,
+      "rows": 1,
+      "padded_length": 487,
+      "seconds": 2.480544230900705
+    },
+    {
+      "batch": 67,
+      "rows": 1,
+      "padded_length": 473,
+      "seconds": 2.433715513907373
+    },
+    {
+      "batch": 68,
+      "rows": 1,
+      "padded_length": 473,
+      "seconds": 2.606253920122981
+    },
+    {
+      "batch": 69,
+      "rows": 1,
+      "padded_length": 471,
+      "seconds": 2.9542670994997025
+    },
+    {
+      "batch": 70,
+      "rows": 1,
+      "padded_length": 465,
+      "seconds": 2.377922071143985
+    },
+    {
+      "batch": 71,
+      "rows": 1,
+      "padded_length": 462,
+      "seconds": 2.360952226445079
+    },
+    {
+      "batch": 72,
+      "rows": 1,
+      "padded_length": 460,
+      "seconds": 2.351658958941698
+    },
+    {
+      "batch": 73,
+      "rows": 1,
+      "padded_length": 460,
+      "seconds": 2.351795761846006
+    },
+    {
+      "batch": 74,
+      "rows": 1,
+      "padded_length": 460,
+      "seconds": 2.3496499937027693
+    },
+    {
+      "batch": 75,
+      "rows": 1,
+      "padded_length": 455,
+      "seconds": 2.3374389819800854
+    },
+    {
+      "batch": 76,
+      "rows": 1,
+      "padded_length": 448,
+      "seconds": 2.3182877944782376
+    },
+    {
+      "batch": 77,
+      "rows": 1,
+      "padded_length": 446,
+      "seconds": 2.306657498702407
+    },
+    {
+      "batch": 78,
+      "rows": 1,
+      "padded_length": 445,
+      "seconds": 2.2997451359406114
+    },
+    {
+      "batch": 79,
+      "rows": 1,
+      "padded_length": 440,
+      "seconds": 2.279780501499772
+    },
+    {
+      "batch": 80,
+      "rows": 1,
+      "padded_length": 439,
+      "seconds": 2.2699483167380095
+    },
+    {
+      "batch": 81,
+      "rows": 1,
+      "padded_length": 431,
+      "seconds": 2.2461742125451565
+    },
+    {
+      "batch": 82,
+      "rows": 1,
+      "padded_length": 429,
+      "seconds": 2.24026170745492
+    },
+    {
+      "batch": 83,
+      "rows": 1,
+      "padded_length": 427,
+      "seconds": 2.2208549669012427
+    },
+    {
+      "batch": 84,
+      "rows": 1,
+      "padded_length": 426,
+      "seconds": 2.2288215085864067
+    },
+    {
+      "batch": 85,
+      "rows": 1,
+      "padded_length": 419,
+      "seconds": 2.1995011270046234
+    },
+    {
+      "batch": 86,
+      "rows": 1,
+      "padded_length": 419,
+      "seconds": 2.1877964539453387
+    },
+    {
+      "batch": 87,
+      "rows": 1,
+      "padded_length": 414,
+      "seconds": 2.174212394282222
+    },
+    {
+      "batch": 88,
+      "rows": 1,
+      "padded_length": 413,
+      "seconds": 2.1661714343354106
+    },
+    {
+      "batch": 89,
+      "rows": 1,
+      "padded_length": 410,
+      "seconds": 2.1567634707316756
+    },
+    {
+      "batch": 90,
+      "rows": 1,
+      "padded_length": 407,
+      "seconds": 2.137978009879589
+    },
+    {
+      "batch": 91,
+      "rows": 1,
+      "padded_length": 403,
+      "seconds": 2.1207682183012366
+    },
+    {
+      "batch": 92,
+      "rows": 1,
+      "padded_length": 399,
+      "seconds": 2.1023677242919803
+    },
+    {
+      "batch": 93,
+      "rows": 1,
+      "padded_length": 398,
+      "seconds": 2.106078865006566
+    },
+    {
+      "batch": 94,
+      "rows": 1,
+      "padded_length": 392,
+      "seconds": 2.0737785417586565
+    },
+    {
+      "batch": 95,
+      "rows": 1,
+      "padded_length": 386,
+      "seconds": 2.0504250833764672
+    },
+    {
+      "batch": 96,
+      "rows": 1,
+      "padded_length": 377,
+      "seconds": 2.0173667166382074
+    },
+    {
+      "batch": 97,
+      "rows": 1,
+      "padded_length": 376,
+      "seconds": 2.013841148465872
+    },
+    {
+      "batch": 98,
+      "rows": 1,
+      "padded_length": 375,
+      "seconds": 2.0060476157814264
+    },
+    {
+      "batch": 99,
+      "rows": 1,
+      "padded_length": 366,
+      "seconds": 1.9729650635272264
+    },
+    {
+      "batch": 100,
+      "rows": 1,
+      "padded_length": 365,
+      "seconds": 2.0295295882970095
+    },
+    {
+      "batch": 101,
+      "rows": 1,
+      "padded_length": 348,
+      "seconds": 1.945003442466259
+    },
+    {
+      "batch": 102,
+      "rows": 1,
+      "padded_length": 347,
+      "seconds": 1.9010990438982844
+    },
+    {
+      "batch": 103,
+      "rows": 1,
+      "padded_length": 332,
+      "seconds": 1.8445779429748654
+    },
+    {
+      "batch": 104,
+      "rows": 1,
+      "padded_length": 331,
+      "seconds": 1.8334984332323074
+    },
+    {
+      "batch": 105,
+      "rows": 1,
+      "padded_length": 329,
+      "seconds": 1.817812429741025
+    },
+    {
+      "batch": 106,
+      "rows": 1,
+      "padded_length": 319,
+      "seconds": 1.7819994557648897
+    },
+    {
+      "batch": 107,
+      "rows": 1,
+      "padded_length": 313,
+      "seconds": 1.7510930392891169
+    },
+    {
+      "batch": 108,
+      "rows": 1,
+      "padded_length": 305,
+      "seconds": 1.7166015217080712
+    },
+    {
+      "batch": 109,
+      "rows": 1,
+      "padded_length": 296,
+      "seconds": 1.68338537029922
+    },
+    {
+      "batch": 110,
+      "rows": 1,
+      "padded_length": 283,
+      "seconds": 1.6259632436558604
+    },
+    {
+      "batch": 111,
+      "rows": 1,
+      "padded_length": 271,
+      "seconds": 1.5768566224724054
+    },
+    {
+      "batch": 112,
+      "rows": 1,
+      "padded_length": 267,
+      "seconds": 1.5639589568600059
+    },
+    {
+      "batch": 113,
+      "rows": 1,
+      "padded_length": 267,
+      "seconds": 1.5534537993371487
+    },
+    {
+      "batch": 114,
+      "rows": 1,
+      "padded_length": 263,
+      "seconds": 1.5452844481915236
+    },
+    {
+      "batch": 115,
+      "rows": 1,
+      "padded_length": 253,
+      "seconds": 1.5086237927898765
+    },
+    {
+      "batch": 116,
+      "rows": 1,
+      "padded_length": 252,
+      "seconds": 1.4937602877616882
+    },
+    {
+      "batch": 117,
+      "rows": 1,
+      "padded_length": 252,
+      "seconds": 1.4941380620002747
+    },
+    {
+      "batch": 118,
+      "rows": 1,
+      "padded_length": 233,
+      "seconds": 1.4284056816250086
+    },
+    {
+      "batch": 119,
+      "rows": 1,
+      "padded_length": 231,
+      "seconds": 1.4055308727547526
+    },
+    {
+      "batch": 120,
+      "rows": 1,
+      "padded_length": 229,
+      "seconds": 1.3938303561881185
+    },
+    {
+      "batch": 121,
+      "rows": 1,
+      "padded_length": 216,
+      "seconds": 1.3467658013105392
+    },
+    {
+      "batch": 122,
+      "rows": 1,
+      "padded_length": 200,
+      "seconds": 1.2817720603197813
+    },
+    {
+      "batch": 123,
+      "rows": 1,
+      "padded_length": 192,
+      "seconds": 1.2497616466134787
+    },
+    {
+      "batch": 124,
+      "rows": 1,
+      "padded_length": 192,
+      "seconds": 1.2479373905807734
+    },
+    {
+      "batch": 125,
+      "rows": 1,
+      "padded_length": 186,
+      "seconds": 1.2301639784127474
+    },
+    {
+      "batch": 126,
+      "rows": 1,
+      "padded_length": 176,
+      "seconds": 1.185876864939928
+    },
+    {
+      "batch": 127,
+      "rows": 1,
+      "padded_length": 171,
+      "seconds": 1.161609643138945
+    }
+  ],
+  "routing_events_saved": false,
+  "num_layers": 48,
+  "num_experts": 512,
+  "calibration_seconds": 362.4921671105549,
+  "total_seconds": 546.6543950457126,
+  "examples_per_second": 0.35311107828976024,
+  "tokens_per_second": 191.29240930287935,
+  "full_dataset_estimate_seconds_per_100_examples": 362.4921671105549,
+  "estimate_unit": "packed_sequences",
+  "full_dataset_estimate_seconds_per_100_packed_sequences": 362.4921671105549
+}

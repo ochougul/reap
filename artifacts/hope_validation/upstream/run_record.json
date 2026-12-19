@@ -1,0 +1,1014 @@
+{
+  "upstream_commit": "f335c52d6dd2e97a3d2611c08b950386d43fb529",
+  "adapter": "A1 layer shim; A2 FP8 block-dequant (fp8*scale_inv, 128x128) proxy for gate_up_proj/down_proj, recompute in bf16 activations; upstream hook_fn and accumulation unmodified; see script header",
+  "example_indices": "0..127",
+  "num_examples": 128,
+  "total_tokens": 69342,
+  "moe_layers": 48,
+  "env": {
+    "QWEN4_CALIBRATION_DATA": "/home/ubuntu/ochougul/reap-normal-seap/artifacts/qwen3.8_flash_next_rp_exp/calibration/tokenized_examples.pt",
+    "QWEN4_OUTPUT_DIR": "/tmp/hope_ref_unused",
+    "QWEN4_MODEL_PATH": "/home/ubuntu/hf_cache/models--Qwen--Qwen3.8-Flash-Next-FP8/snapshots/236dfdf285828023ca3bcd3f37366c58a3469b13",
+    "QWEN4_MAX_SAMPLES": "12228",
+    "QWEN4_EXPERTS_IMPLEMENTATION": "grouped_mm",
+    "QWEN4_DISABLE_CUDNN_SDP": "1",
+    "QWEN4_EXPERT_PARALLEL": "0",
+    "QWEN4_LIMIT_SAMPLES": "128"
+  },
+  "timings": {
+    "model_load_s": 176.53483919613063,
+    "calibration_forward_s": 909.1284801000729
+  },
+  "dequant_sanity": {
+    "0": {
+      "rel_err_vs_real_output": 0.01489698514342308,
+      "tokens": 313
+    },
+    "11": {
+      "rel_err_vs_real_output": 0.03180531784892082,
+      "tokens": 313
+    },
+    "23": {
+      "rel_err_vs_real_output": 0.035346176475286484,
+      "tokens": 313
+    },
+    "47": {
+      "rel_err_vs_real_output": 0.019717233255505562,
+      "tokens": 313
+    }
+  },
+  "gpus": 4,
+  "script_sha256": "0afcfeac27c26244cc72a62eadc521d17184e07cc2abffef3311ddf624ebd1e9",
+  "solver": {
+    "128": {
+      "total_s": 611.1004212806001,
+      "per_layer": [
+        {
+          "layer": 0,
+          "seconds": 27.61804752331227,
+          "success": true,
+          "status": 0,
+          "nit": 118,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 5.583417420628736,
+          "obj_bin": 5.6395882893154425
+        },
+        {
+          "layer": 1,
+          "seconds": 17.015550532378256,
+          "success": true,
+          "status": 0,
+          "nit": 75,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 10.483288056011164,
+          "obj_bin": 10.483955564914234
+        },
+        {
+          "layer": 2,
+          "seconds": 17.916884754784405,
+          "success": true,
+          "status": 0,
+          "nit": 77,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 9.953963438299928,
+          "obj_bin": 9.956101009749274
+        },
+        {
+          "layer": 3,
+          "seconds": 11.064749435521662,
+          "success": true,
+          "status": 0,
+          "nit": 49,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 21.4942456296601,
+          "obj_bin": 21.495780318315536
+        },
+        {
+          "layer": 4,
+          "seconds": 9.397799450904131,
+          "success": true,
+          "status": 0,
+          "nit": 42,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 24.428756256421742,
+          "obj_bin": 24.42877384626245
+        },
+        {
+          "layer": 5,
+          "seconds": 16.129808416590095,
+          "success": true,
+          "status": 0,
+          "nit": 71,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 11.669366733975803,
+          "obj_bin": 11.677310519032872
+        },
+        {
+          "layer": 6,
+          "seconds": 15.373586946167052,
+          "success": true,
+          "status": 0,
+          "nit": 67,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 31.476749120712743,
+          "obj_bin": 31.481052494777316
+        },
+        {
+          "layer": 7,
+          "seconds": 11.147494116798043,
+          "success": true,
+          "status": 0,
+          "nit": 49,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 26.35186910341151,
+          "obj_bin": 26.36878485218989
+        },
+        {
+          "layer": 8,
+          "seconds": 18.70460511278361,
+          "success": true,
+          "status": 0,
+          "nit": 81,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 30.403163232399045,
+          "obj_bin": 30.415337159013593
+        },
+        {
+          "layer": 9,
+          "seconds": 9.773679667152464,
+          "success": false,
+          "status": 8,
+          "nit": 44,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 29.80556719039192,
+          "obj_bin": 29.814977377321213
+        },
+        {
+          "layer": 10,
+          "seconds": 19.462659652344882,
+          "success": true,
+          "status": 0,
+          "nit": 84,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 32.94465190688378,
+          "obj_bin": 32.94603604731052
+        },
+        {
+          "layer": 11,
+          "seconds": 9.336777768097818,
+          "success": true,
+          "status": 0,
+          "nit": 43,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 26.26629576502541,
+          "obj_bin": 26.271917505979268
+        },
+        {
+          "layer": 12,
+          "seconds": 16.333320003934205,
+          "success": true,
+          "status": 0,
+          "nit": 73,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 22.976194975925566,
+          "obj_bin": 22.978392559969706
+        },
+        {
+          "layer": 13,
+          "seconds": 9.49878376815468,
+          "success": true,
+          "status": 0,
+          "nit": 44,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 29.921121308699234,
+          "obj_bin": 29.923250766651158
+        },
+        {
+          "layer": 14,
+          "seconds": 10.309897912666202,
+          "success": true,
+          "status": 0,
+          "nit": 45,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 31.06798609313629,
+          "obj_bin": 31.070268433531382
+        },
+        {
+          "layer": 15,
+          "seconds": 10.671235741116107,
+          "success": true,
+          "status": 0,
+          "nit": 46,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 52.107779762727986,
+          "obj_bin": 52.10777976271617
+        },
+        {
+          "layer": 16,
+          "seconds": 15.160356438718736,
+          "success": true,
+          "status": 0,
+          "nit": 63,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 36.73124254220465,
+          "obj_bin": 36.732765249512475
+        },
+        {
+          "layer": 17,
+          "seconds": 20.10713805630803,
+          "success": true,
+          "status": 0,
+          "nit": 89,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 37.566696997521134,
+          "obj_bin": 37.570133891120065
+        },
+        {
+          "layer": 18,
+          "seconds": 17.03248545434326,
+          "success": true,
+          "status": 0,
+          "nit": 75,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 28.070092668767714,
+          "obj_bin": 28.072439911734495
+        },
+        {
+          "layer": 19,
+          "seconds": 9.996978782117367,
+          "success": true,
+          "status": 0,
+          "nit": 43,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 48.807197122201636,
+          "obj_bin": 48.83452321105217
+        },
+        {
+          "layer": 20,
+          "seconds": 10.599742162041366,
+          "success": false,
+          "status": 8,
+          "nit": 46,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 73.6264243324127,
+          "obj_bin": 73.63903997423995
+        },
+        {
+          "layer": 21,
+          "seconds": 12.447806496173143,
+          "success": false,
+          "status": 8,
+          "nit": 55,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 58.518134638275455,
+          "obj_bin": 58.53051518575086
+        },
+        {
+          "layer": 22,
+          "seconds": 14.747798821888864,
+          "success": true,
+          "status": 0,
+          "nit": 63,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 40.945295491925876,
+          "obj_bin": 40.94920700067193
+        },
+        {
+          "layer": 23,
+          "seconds": 8.961494126357138,
+          "success": false,
+          "status": 8,
+          "nit": 38,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 89.02974791719151,
+          "obj_bin": 89.05986746760156
+        },
+        {
+          "layer": 24,
+          "seconds": 16.46554484218359,
+          "success": true,
+          "status": 0,
+          "nit": 70,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 16.281998392859375,
+          "obj_bin": 16.28514245015692
+        },
+        {
+          "layer": 25,
+          "seconds": 14.47654060088098,
+          "success": true,
+          "status": 0,
+          "nit": 65,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 15.326109321021029,
+          "obj_bin": 15.336677901103624
+        },
+        {
+          "layer": 26,
+          "seconds": 12.381012098863721,
+          "success": true,
+          "status": 0,
+          "nit": 55,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 14.066724697511908,
+          "obj_bin": 14.071372052777928
+        },
+        {
+          "layer": 27,
+          "seconds": 10.276617543771863,
+          "success": true,
+          "status": 0,
+          "nit": 45,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 14.716788250648944,
+          "obj_bin": 14.728022985743532
+        },
+        {
+          "layer": 28,
+          "seconds": 17.24463534820825,
+          "success": true,
+          "status": 0,
+          "nit": 74,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 13.774085942274066,
+          "obj_bin": 13.776450605044593
+        },
+        {
+          "layer": 29,
+          "seconds": 19.410318817943335,
+          "success": true,
+          "status": 0,
+          "nit": 83,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 24.819533411828104,
+          "obj_bin": 24.828241281982336
+        },
+        {
+          "layer": 30,
+          "seconds": 10.262821993790567,
+          "success": true,
+          "status": 0,
+          "nit": 43,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 32.94953745769014,
+          "obj_bin": 32.950648018421006
+        },
+        {
+          "layer": 31,
+          "seconds": 9.946127561852336,
+          "success": true,
+          "status": 0,
+          "nit": 42,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 36.18548507327184,
+          "obj_bin": 36.20559666355013
+        },
+        {
+          "layer": 32,
+          "seconds": 13.33062185999006,
+          "success": false,
+          "status": 8,
+          "nit": 55,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 28.613830702771523,
+          "obj_bin": 28.6691061336229
+        },
+        {
+          "layer": 33,
+          "seconds": 8.823328404687345,
+          "success": false,
+          "status": 8,
+          "nit": 37,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 37.08705048450165,
+          "obj_bin": 37.09719340141988
+        },
+        {
+          "layer": 34,
+          "seconds": 12.097122986800969,
+          "success": true,
+          "status": 0,
+          "nit": 51,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 22.80228094168602,
+          "obj_bin": 22.824072366986627
+        },
+        {
+          "layer": 35,
+          "seconds": 13.53012986201793,
+          "success": true,
+          "status": 0,
+          "nit": 56,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 59.215804710109026,
+          "obj_bin": 59.2343905559609
+        },
+        {
+          "layer": 36,
+          "seconds": 7.372014872729778,
+          "success": false,
+          "status": 8,
+          "nit": 29,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 82.46200457760112,
+          "obj_bin": 82.51886886650462
+        },
+        {
+          "layer": 37,
+          "seconds": 10.219715582206845,
+          "success": false,
+          "status": 8,
+          "nit": 41,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 56.56239697748694,
+          "obj_bin": 56.62965724417808
+        },
+        {
+          "layer": 38,
+          "seconds": 10.378794137388468,
+          "success": false,
+          "status": 8,
+          "nit": 41,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 77.98327684724794,
+          "obj_bin": 78.15433080021506
+        },
+        {
+          "layer": 39,
+          "seconds": 6.316694861277938,
+          "success": false,
+          "status": 8,
+          "nit": 25,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 122.42571389085336,
+          "obj_bin": 122.46108978195184
+        },
+        {
+          "layer": 40,
+          "seconds": 4.7760714357718825,
+          "success": false,
+          "status": 8,
+          "nit": 20,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 131.69118607821943,
+          "obj_bin": 131.722428661341
+        },
+        {
+          "layer": 41,
+          "seconds": 10.346469765529037,
+          "success": false,
+          "status": 8,
+          "nit": 40,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 110.86296523918261,
+          "obj_bin": 110.99924636902145
+        },
+        {
+          "layer": 42,
+          "seconds": 10.798420158214867,
+          "success": true,
+          "status": 0,
+          "nit": 42,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 71.59230670889187,
+          "obj_bin": 71.64714847873974
+        },
+        {
+          "layer": 43,
+          "seconds": 11.612182886339724,
+          "success": false,
+          "status": 8,
+          "nit": 49,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 57.588566970139155,
+          "obj_bin": 57.626682787103526
+        },
+        {
+          "layer": 44,
+          "seconds": 14.679802337661386,
+          "success": false,
+          "status": 8,
+          "nit": 57,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 30.96342299309621,
+          "obj_bin": 31.00234285029851
+        },
+        {
+          "layer": 45,
+          "seconds": 7.7663265010342,
+          "success": false,
+          "status": 8,
+          "nit": 32,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 36.427129732464266,
+          "obj_bin": 36.47151964424369
+        },
+        {
+          "layer": 46,
+          "seconds": 10.199478675611317,
+          "success": false,
+          "status": 8,
+          "nit": 41,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 29.899197240983703,
+          "obj_bin": 29.93534583939403
+        },
+        {
+          "layer": 47,
+          "seconds": 9.244159577414393,
+          "success": false,
+          "status": 8,
+          "nit": 37,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 19.697699001652946,
+          "obj_bin": 19.920256748145363
+        }
+      ]
+    },
+    "256": {
+      "total_s": 408.70360721834004,
+      "per_layer": [
+        {
+          "layer": 0,
+          "seconds": 14.773053914308548,
+          "success": true,
+          "status": 0,
+          "nit": 60,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 70.99216804576054,
+          "obj_bin": 71.07072511133575
+        },
+        {
+          "layer": 1,
+          "seconds": 11.137410033494234,
+          "success": false,
+          "status": 8,
+          "nit": 48,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 88.75092341471401,
+          "obj_bin": 88.7720384196886
+        },
+        {
+          "layer": 2,
+          "seconds": 13.289210627786815,
+          "success": true,
+          "status": 0,
+          "nit": 57,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 84.74010207100052,
+          "obj_bin": 84.77432084764155
+        },
+        {
+          "layer": 3,
+          "seconds": 11.496246071532369,
+          "success": true,
+          "status": 0,
+          "nit": 49,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 159.34220225960672,
+          "obj_bin": 159.34478132310267
+        },
+        {
+          "layer": 4,
+          "seconds": 9.454417834989727,
+          "success": true,
+          "status": 0,
+          "nit": 41,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 173.14793854882953,
+          "obj_bin": 173.15661440021915
+        },
+        {
+          "layer": 5,
+          "seconds": 16.352728214114904,
+          "success": true,
+          "status": 0,
+          "nit": 71,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 88.33048227704384,
+          "obj_bin": 88.33832710295617
+        },
+        {
+          "layer": 6,
+          "seconds": 12.716561163775623,
+          "success": true,
+          "status": 0,
+          "nit": 52,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 235.5256412393074,
+          "obj_bin": 235.53912304031826
+        },
+        {
+          "layer": 7,
+          "seconds": 10.094533239491284,
+          "success": false,
+          "status": 8,
+          "nit": 43,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 182.89076177696344,
+          "obj_bin": 182.90466521626
+        },
+        {
+          "layer": 8,
+          "seconds": 9.19343913719058,
+          "success": true,
+          "status": 0,
+          "nit": 40,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 219.73771512537974,
+          "obj_bin": 219.7810636332043
+        },
+        {
+          "layer": 9,
+          "seconds": 7.7038862919434905,
+          "success": true,
+          "status": 0,
+          "nit": 30,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 204.08537552779893,
+          "obj_bin": 204.08565732082315
+        },
+        {
+          "layer": 10,
+          "seconds": 8.320167389698327,
+          "success": true,
+          "status": 0,
+          "nit": 36,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 219.57718528860272,
+          "obj_bin": 219.5855511899142
+        },
+        {
+          "layer": 11,
+          "seconds": 8.570103480480611,
+          "success": false,
+          "status": 8,
+          "nit": 36,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 177.153214076584,
+          "obj_bin": 177.15393821954024
+        },
+        {
+          "layer": 12,
+          "seconds": 11.639859643764794,
+          "success": true,
+          "status": 0,
+          "nit": 49,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 158.58358834151963,
+          "obj_bin": 158.59085311294422
+        },
+        {
+          "layer": 13,
+          "seconds": 11.27592057455331,
+          "success": true,
+          "status": 0,
+          "nit": 47,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 194.5654144783632,
+          "obj_bin": 194.5695002943262
+        },
+        {
+          "layer": 14,
+          "seconds": 15.324739752337337,
+          "success": false,
+          "status": 8,
+          "nit": 62,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 216.89974273874805,
+          "obj_bin": 216.90308064939651
+        },
+        {
+          "layer": 15,
+          "seconds": 7.054541928693652,
+          "success": false,
+          "status": 8,
+          "nit": 31,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 351.284086018036,
+          "obj_bin": 351.2860837843856
+        },
+        {
+          "layer": 16,
+          "seconds": 12.08985988330096,
+          "success": true,
+          "status": 0,
+          "nit": 53,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 253.2030365060929,
+          "obj_bin": 253.23173541228206
+        },
+        {
+          "layer": 17,
+          "seconds": 6.901887889020145,
+          "success": true,
+          "status": 0,
+          "nit": 29,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 247.33962467920472,
+          "obj_bin": 247.33962467919943
+        },
+        {
+          "layer": 18,
+          "seconds": 6.646790604107082,
+          "success": true,
+          "status": 0,
+          "nit": 28,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 199.99279179175716,
+          "obj_bin": 199.99290712815792
+        },
+        {
+          "layer": 19,
+          "seconds": 8.265150516293943,
+          "success": true,
+          "status": 0,
+          "nit": 34,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 343.5425594575794,
+          "obj_bin": 343.54954085377966
+        },
+        {
+          "layer": 20,
+          "seconds": 7.24863610137254,
+          "success": true,
+          "status": 0,
+          "nit": 31,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 572.584327674748,
+          "obj_bin": 572.5846596123524
+        },
+        {
+          "layer": 21,
+          "seconds": 9.768425757996738,
+          "success": false,
+          "status": 8,
+          "nit": 42,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 423.2840723837125,
+          "obj_bin": 423.31956914088596
+        },
+        {
+          "layer": 22,
+          "seconds": 9.502085781656206,
+          "success": true,
+          "status": 0,
+          "nit": 42,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 284.28274260263834,
+          "obj_bin": 284.3028901973506
+        },
+        {
+          "layer": 23,
+          "seconds": 6.014961393550038,
+          "success": true,
+          "status": 0,
+          "nit": 27,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 615.2091464677972,
+          "obj_bin": 615.2091464677599
+        },
+        {
+          "layer": 24,
+          "seconds": 9.611195418052375,
+          "success": true,
+          "status": 0,
+          "nit": 42,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 140.84132407932208,
+          "obj_bin": 140.8505926840746
+        },
+        {
+          "layer": 25,
+          "seconds": 11.790234876796603,
+          "success": false,
+          "status": 8,
+          "nit": 51,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 125.42500753455707,
+          "obj_bin": 125.43886937165084
+        },
+        {
+          "layer": 26,
+          "seconds": 6.1233712853863835,
+          "success": true,
+          "status": 0,
+          "nit": 28,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 121.97318945783613,
+          "obj_bin": 121.97370217065293
+        },
+        {
+          "layer": 27,
+          "seconds": 10.278125431388617,
+          "success": true,
+          "status": 0,
+          "nit": 45,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 122.87961791643261,
+          "obj_bin": 122.87965804194425
+        },
+        {
+          "layer": 28,
+          "seconds": 8.492434236221015,
+          "success": true,
+          "status": 0,
+          "nit": 38,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 121.19496325410199,
+          "obj_bin": 121.21480144773182
+        },
+        {
+          "layer": 29,
+          "seconds": 9.233476306311786,
+          "success": true,
+          "status": 0,
+          "nit": 40,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 194.11773237729838,
+          "obj_bin": 194.11923278214206
+        },
+        {
+          "layer": 30,
+          "seconds": 5.122924569994211,
+          "success": true,
+          "status": 0,
+          "nit": 21,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 297.54195810002466,
+          "obj_bin": 297.541958100025
+        },
+        {
+          "layer": 31,
+          "seconds": 4.766138253733516,
+          "success": false,
+          "status": 8,
+          "nit": 20,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 302.437262047221,
+          "obj_bin": 302.43726204662204
+        },
+        {
+          "layer": 32,
+          "seconds": 4.493683368898928,
+          "success": false,
+          "status": 8,
+          "nit": 19,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 282.5232044269472,
+          "obj_bin": 282.52351872822067
+        },
+        {
+          "layer": 33,
+          "seconds": 7.833414153195918,
+          "success": false,
+          "status": 8,
+          "nit": 32,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 362.03151422259657,
+          "obj_bin": 362.0477582389416
+        },
+        {
+          "layer": 34,
+          "seconds": 11.535038402304053,
+          "success": false,
+          "status": 8,
+          "nit": 49,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 259.21787602816283,
+          "obj_bin": 259.2481839763898
+        },
+        {
+          "layer": 35,
+          "seconds": 6.9256245866417885,
+          "success": false,
+          "status": 8,
+          "nit": 30,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 563.3420978889667,
+          "obj_bin": 563.3510244688147
+        },
+        {
+          "layer": 36,
+          "seconds": 5.686487402766943,
+          "success": false,
+          "status": 8,
+          "nit": 23,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 1113.373666449719,
+          "obj_bin": 1113.476908566043
+        },
+        {
+          "layer": 37,
+          "seconds": 6.213744947686791,
+          "success": true,
+          "status": 0,
+          "nit": 26,
+          "message": "Optimization terminated successfully",
+          "obj_cont": 806.6923397520854,
+          "obj_bin": 806.7193726726243
+        },
+        {
+          "layer": 38,
+          "seconds": 6.365404869429767,
+          "success": false,
+          "status": 8,
+          "nit": 26,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 973.0450215734668,
+          "obj_bin": 973.1950594845714
+        },
+        {
+          "layer": 39,
+          "seconds": 3.7047016974538565,
+          "success": false,
+          "status": 8,
+          "nit": 15,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 1271.8501394247114,
+          "obj_bin": 1271.9246926759315
+        },
+        {
+          "layer": 40,
+          "seconds": 5.037867307662964,
+          "success": false,
+          "status": 8,
+          "nit": 22,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 1151.0802348074076,
+          "obj_bin": 1151.1117822252484
+        },
+        {
+          "layer": 41,
+          "seconds": 5.4472554149106145,
+          "success": false,
+          "status": 8,
+          "nit": 23,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 1238.6558464135173,
+          "obj_bin": 1238.661977493688
+        },
+        {
+          "layer": 42,
+          "seconds": 3.6987964576110244,
+          "success": false,
+          "status": 8,
+          "nit": 15,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 1158.1151561832103,
+          "obj_bin": 1158.145618434192
+        },
+        {
+          "layer": 43,
+          "seconds": 6.691960444673896,
+          "success": false,
+          "status": 8,
+          "nit": 29,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 683.2452574569188,
+          "obj_bin": 683.2761002483139
+        },
+        {
+          "layer": 44,
+          "seconds": 5.138933845795691,
+          "success": false,
+          "status": 8,
+          "nit": 21,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 587.4139068625869,
+          "obj_bin": 587.4169466771461
+        },
+        {
+          "layer": 45,
+          "seconds": 6.537189913913608,
+          "success": false,
+          "status": 8,
+          "nit": 26,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 743.2996668749417,
+          "obj_bin": 743.3454350568718
+        },
+        {
+          "layer": 46,
+          "seconds": 4.482935623265803,
+          "success": false,
+          "status": 8,
+          "nit": 18,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 555.0550364597077,
+          "obj_bin": 555.1029197941432
+        },
+        {
+          "layer": 47,
+          "seconds": 8.348808993585408,
+          "success": false,
+          "status": 8,
+          "nit": 31,
+          "message": "Positive directional derivative for linesearch",
+          "obj_cont": 418.11447122467393,
+          "obj_bin": 418.1772975808642
+        }
+      ]
+    }
+  }
+}

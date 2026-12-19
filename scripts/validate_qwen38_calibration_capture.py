@@ -95,6 +95,11 @@ def main() -> int:
     parser.add_argument("--num-experts", type=int, default=512)
     parser.add_argument("--ratios", type=float, nargs="+", default=[0.25, 0.5])
     parser.add_argument("--lambdas", type=float, nargs="+", default=[0.25, 0.5, 0.75])
+    parser.add_argument("--hope-rel-tol", type=float, default=1e-2,
+                        help="per-expert rel tolerance of HOPE gate*norm means vs REAP. HOPE uses the "
+                             "applied bf16 gate, REAP a recomputed fp32 gate; on experts routed 1-2 times "
+                             "the bf16 rounding alone gives ~4e-3 (128-example smoke: max 4.7e-3, "
+                             "median 9e-5)")
     parser.add_argument("--skip-script-compat", action="store_true")
     args = parser.parse_args()
     out = args.output_dir
@@ -300,6 +305,39 @@ def main() -> int:
                - state[l]["reap"]).abs().max() / state[l]["reap"].abs().max().clamp_min(1e-12))
         for l in range(L))
     record("state['reap'] == weighted_ean_sum / expert_frequency (max rel to layer max)", wr < 1e-4, f"{wr:.2e}")
+
+    # ---- HOPE (only when captured)
+    hope_path = out / "hope_state.pt"
+    if hope_path.exists():
+        hope = torch.load(hope_path, map_location="cpu", weights_only=False)["layers"]
+        record("hope: all layers present", sorted(hope) == list(range(L)), f"{len(hope)} layers")
+        npm = {l: hope[l]["norm_prod_sums"] for l in hope}
+        csc = {l: hope[l]["coselect_counts"] for l in hope}
+        record("hope: finite", all(finite(v) for l in hope for v in hope[l].values()))
+        record("hope: norm_prod_sums and coselect_counts symmetric",
+               all(bool(torch.equal(csc[l], csc[l].T)) and bool(torch.allclose(npm[l], npm[l].T, rtol=1e-12, atol=0))
+                   for l in hope))
+        record("hope: diag(coselect_counts) == expert_frequency",
+               all(bool((torch.diagonal(csc[l]) == freq[l]).all()) for l in hope))
+        record("hope: total coselect diagonal == tokens x top_k",
+               all(int(torch.diagonal(csc[l]).sum()) == tokens * K for l in hope)
+               and all(int(hope[l]["total_tokens"]) == tokens for l in hope))
+        worst_diag = worst_gn = 0.0
+        for l in hope:
+            seen = freq[l] > 0
+            f = freq[l][seen].double()
+            diag_mean = torch.diagonal(npm[l])[seen] / torch.diagonal(csc[l])[seen].double()
+            sq_mean = hope[l]["gate_norm_square_sums"][seen] / f
+            worst_diag = max(worst_diag, float(((diag_mean - sq_mean).abs() / sq_mean.abs().clamp_min(1e-30)).max()))
+            gn_mean = hope[l]["gate_norm_sums"][seen] / f
+            reap_mean = state[l]["weighted_ean_sum"].double()[seen] / f
+            worst_gn = max(worst_gn, float(((gn_mean - reap_mean).abs() / reap_mean.abs().clamp_min(1e-30)).max()))
+        record("hope: diag(norm_prod_sums)/diag(counts) == gate_norm_square_sums/frequency",
+               worst_diag < 1e-9, f"max rel err={worst_diag:.2e}")
+        record(f"hope: gate_norm_sums/frequency == REAP weighted_ean_sum/frequency (rel < {args.hope_rel_tol:g})",
+               worst_gn < args.hope_rel_tol, f"max rel err={worst_gn:.2e}")
+    else:
+        record("hope: hope_state.pt not present (skipped)", True)
 
     # ---- top-10% route share, REAP vs reference
     k10 = N // 10

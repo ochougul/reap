@@ -32,6 +32,7 @@ from reap.pruning_metrics import (
     update_pruning_state_from_routed_outputs,
 )
 from reap.capture_extras import CaptureExtras, compact_valid_routes
+from reap.hope import UPSTREAM_COMMIT as HOPE_UPSTREAM_COMMIT, HopeAccumulator
 from reap.seap import RankDisplacementCollector
 from reap.router_stability import (
     RouterStabilityCollector,
@@ -359,6 +360,8 @@ RANK_DELTAS = tuple(
 )
 MERGE_STATS = _flag("QWEN4_MERGE_STATS")
 PER_EXAMPLE_STATS = _flag("QWEN4_PER_EXAMPLE_STATS")
+# HOPE pairwise statistics (arXiv 2609.18916); off by default.
+CAPTURE_HOPE = _flag("QWEN4_CAPTURE_HOPE", "0")
 # Smoke runs: with LIMIT_SAMPLES the head of the dataset is taken before the
 # length sort, which would exclude the longest rows.  QWEN4_LIMIT_LONGEST=n keeps
 # the n longest rows of the full prepared set and fills the rest from the head.
@@ -591,6 +594,46 @@ def _all_reduce_ep_state(state: dict[int, dict], dist, rank: int) -> None:
             tracker.mean_compensation = torch.zeros_like(tracker.mean)
 
 
+def _hope_observe(
+    hope: HopeAccumulator,
+    layer: int,
+    *,
+    num_experts: int,
+    top_k: int,
+    route,
+    valid: torch.Tensor,
+    keep: torch.Tensor,
+    expert_ids: torch.Tensor,
+    token_indices: torch.Tensor,
+    expert_outputs: torch.Tensor,
+    selected_valid: torch.Tensor,
+    dist=None,
+) -> None:
+    """Feed HOPE from the real route and the routed expert outputs REAP uses.
+
+    ``route[5]`` is the weight the model multiplies into each expert output
+    (router ``top_k_weights`` x routed_scaling_factor), aligned with the
+    selected ids ``route[4]``.  Norms are float32 L2 norms of the unscaled
+    routed rows.  Under EP each rank only holds the rows of its local experts,
+    so the dense [tokens, K] norm table is summed across ranks (every slot is
+    owned by exactly one rank); all ranks then hold identical statistics.
+    """
+    gates = route[5].reshape(-1, top_k)[valid].float()
+    tokens = selected_valid.shape[0]
+    norms = torch.zeros(tokens, top_k, dtype=torch.float32, device=selected_valid.device)
+    rows = keep.nonzero().reshape(-1)
+    if rows.numel():
+        slot = (selected_valid[token_indices] == expert_ids.reshape(-1)[rows, None]).int().argmax(1)
+        row_norms = torch.cat([
+            torch.linalg.vector_norm(expert_outputs[rows[s : s + 65536]].float(), dim=-1)
+            for s in range(0, rows.numel(), 65536)
+        ])
+        norms[token_indices, slot] = row_norms
+    if dist is not None:
+        dist.all_reduce(norms)
+    hope.update(layer, selected_valid, gates, norms, num_experts)
+
+
 def _select_prepared_examples(examples: list) -> list[tuple[int, torch.Tensor]]:
     """Apply LIMIT, then the length sort, then the resume offset.
 
@@ -709,6 +752,7 @@ def _load_resume_state(
     stability: RouterStabilityCollector,
     rank: RankDisplacementCollector | None = None,
     extras: CaptureExtras | None = None,
+    hope: HopeAccumulator | None = None,
 ) -> tuple[dict, int, int, float]:
     """Restore the metric snapshot paired with its accumulator snapshots."""
     saved = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
@@ -733,6 +777,11 @@ def _load_resume_state(
             f"capture_extras_checkpoint_{processed:09d}.pt"
         )
         extras.load_state_dict(torch.load(extras_path, map_location="cpu", weights_only=False))
+    if hope is not None:
+        hope_path = checkpoint_path.with_name(
+            f"hope_state_checkpoint_{processed:09d}.pt"
+        )
+        hope.load_state_dict(torch.load(hope_path, map_location="cpu", weights_only=False))
     if "router_noise_generator_state" in saved:
         # Continue the exact perturbation stream; otherwise the stochastic
         # stability sums of a resumed run would not match an uninterrupted run.
@@ -754,6 +803,7 @@ def _save_calibration_checkpoint(
     calibration_seconds: float,
     rank: RankDisplacementCollector | None = None,
     extras: CaptureExtras | None = None,
+    hope: HopeAccumulator | None = None,
 ) -> None:
     """Write a resumable CPU metric snapshot during long calibration runs.
 
@@ -768,6 +818,10 @@ def _save_calibration_checkpoint(
         extras_path = output_dir / f"capture_extras_checkpoint_{processed_sequences:09d}.pt"
         torch.save(extras.state_dict(), extras_path.with_suffix(".pt.tmp"))
         extras_path.with_suffix(".pt.tmp").replace(extras_path)
+    if hope is not None:
+        hope_path = output_dir / f"hope_state_checkpoint_{processed_sequences:09d}.pt"
+        torch.save(hope.state_dict(), hope_path.with_suffix(".pt.tmp"))
+        hope_path.with_suffix(".pt.tmp").replace(hope_path)
     payload = {
         "state": state,
         "processed_packed_sequences": processed_sequences,
@@ -884,12 +938,13 @@ def main() -> None:
         )
         if (MERGE_STATS or PER_EXAMPLE_STATS) else None
     )
+    hope = HopeAccumulator() if CAPTURE_HOPE else None
     state: dict[int, dict] = {}
     resumed_examples = resumed_tokens = 0
     resumed_seconds = 0.0
     if RESUME_CHECKPOINT:
         state, resumed_examples, resumed_tokens, resumed_seconds = _load_resume_state(
-            pathlib.Path(RESUME_CHECKPOINT), stability, rank_collector, extras
+            pathlib.Path(RESUME_CHECKPOINT), stability, rank_collector, extras, hope
         )
         print(
             f"Resuming calibration from {RESUME_CHECKPOINT}: "
@@ -982,6 +1037,16 @@ def main() -> None:
             keep, token_indices, valid_token_ids, _ = compact_valid_routes(
                 valid, expert_ids, perm, num_top_k, num_experts
             )
+            if hope is not None:
+                # Before the early return: under EP the all-reduce inside must
+                # be entered by every rank.
+                _hope_observe(
+                    hope, layer, num_experts=num_experts, top_k=num_top_k,
+                    route=route, valid=valid, keep=keep,
+                    expert_ids=expert_ids, token_indices=token_indices,
+                    expert_outputs=expert_outputs, selected_valid=selected[valid],
+                    dist=dist if ep_enabled else None,
+                )
             if not keep.any():
                 return
             extras_hook = None
@@ -1113,6 +1178,7 @@ def main() -> None:
                         resumed_seconds + time.perf_counter() - calibration_started,
                         rank_collector,
                         extras,
+                        hope,
                     )
                     next_checkpoint += CHECKPOINT_EVERY
     finally:
@@ -1149,6 +1215,8 @@ def main() -> None:
             )
         if extras is not None:
             torch.save(extras.state_dict(), output_dir / "capture_extras.pt")
+        if hope is not None:
+            torch.save(hope.state_dict(), output_dir / "hope_state.pt")
     peak_memory_gib = {
         f"cuda:{index}": torch.cuda.max_memory_allocated(index) / 2**30
         for index in range(torch.cuda.device_count())
@@ -1200,6 +1268,19 @@ def main() -> None:
                 "per_example": PER_EXAMPLE_STATS,
                 "gate_weight": "REAP's weight: softmax over all experts renormalised over the "
                                "selected top-k (clamped at eps), as used by update_pruning_state_from_routed_outputs",
+            },
+            "hope": {
+                "enabled": CAPTURE_HOPE,
+                "file": "hope_state.pt",
+                "upstream": "awslabs/HOPE", "upstream_commit": HOPE_UPSTREAM_COMMIT,
+                "definition": "per layer, over the K selected routed experts of each valid token: "
+                              "g = routing weight multiplied into the expert output (router top_k_weights "
+                              "x routed_scaling_factor, the real unperturbed route), n = float32 L2 norm "
+                              "of the unscaled routed expert output (no shared expert); "
+                              "norm_prod_sums[i,j] += g_i g_j n_i n_j (i!=j, both orders), [i,i] += g_i^2 n_i^2; "
+                              "coselect_counts[i,j] += 1, [i,i] += 1 per routed token; "
+                              "F = norm_prod_sums / coselect_counts (0 where count 0)",
+                "ep": "dense [tokens,K] norm table all-reduced per layer call; all ranks hold identical stats, rank 0 saves",
             },
             "limit_longest": LIMIT_LONGEST,
         },

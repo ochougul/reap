@@ -1,0 +1,113 @@
+
+Validation of artifacts/hope_validation/ours  (tokens=69342, examples=128, layers=48, experts=512, top_k=10)
+check                                                                                            status  detail
+metadata: seed/multipliers/deltas recorded                                                       PASS    seed=42 variance=[1.0, 2.0] deltas=[1.0, 2.0, 4.0]
+metadata: stats are 12228-prepared-data compatible                                               PASS    retained=128 tokens=69342 max_seq=1548
+calibration_state: 48 layers                                                                     PASS    48 layers
+calibration_state: keys/shapes/finite (all layers)                                               PASS    
+router_stability npz: keys/shapes/finite                                                         PASS    
+rank_displacement: keys/shapes/finite                                                            PASS    
+capture_extras: keys/shapes/finite                                                               PASS    
+total_tokens == metadata tokens (all layers)                                                     PASS    tokens=69342
+expert_frequency.sum == tokens x top_k (all layers)                                              PASS    69342*10=693420; min/max layer sums=693420/693420
+router original_selected_count == expert_frequency                                               PASS    max abs diff=0
+rank collector original_selected_count == expert_frequency                                       PASS    max abs diff=0
+pairwise_expert_frequency == f_i + f_j (NOTE: not a co-activation matrix)                        PASS    
+selection counts consistent (lost <= selected; selected - lost + gained == perturbed)            PASS    
+rank-collector top-k retention == selected - selection_lost (same noise in both)                 PASS    max diff=0 total diff=0 of 66568320
+rank stability in [0,1], no NaN                                                                  PASS    min=0.0000 max=1.0000
+rank stability monotone in delta ([1.0, 2.0, 4.0])                                               PASS    
+selection-loss stability in [0,1]                                                                PASS    min=0.0000 mean(selected)=0.5193
+displacement histogram reproduces every delta's stability_sum                                    PASS    max abs diff=2.14e-09
+histogram total == original_selected_count                                                       PASS    
+mean rank stability x1: d=1:0.354, d=2:0.456, d=4:0.590                                          PASS    
+mean rank stability x2: d=1:0.256, d=2:0.337, d=4:0.454                                          PASS    
+stronger noise is not more stable (mean over experts, delta-wise)                                PASS    
+extras router_token_count == tokens                                                              PASS    
+sum of router_prob_sum == tokens (softmax rows sum to 1)                                         PASS    max rel err=5.68e-09
+router entropy in [0, ln N]; top-k mass in (0,1]                                                 PASS    entropy nats/token min/mean/max=5.407/5.748/5.981; top10 mass mean=0.160
+ean_sq_sum >= ean_sum^2 / n (Cauchy-Schwarz)                                                     PASS    
+||sum E_i|| <= sum ||E_i|| (merge output sums vs EAN; ean_sum norms are bf16-precision, tol 1%)  PASS    
+per-example tokens sum == tokens; non-empty rows == examples                                     PASS    69342 / 128
+per-example counts sum over examples == expert_frequency                                         PASS    
+per-example reap_numerator / count reproduces state['reap'] (max rel diff)                       PASS    7.20e-07
+per-example routed rows == tokens x top_k                                                        PASS    
+state['reap'] == weighted_ean_sum / expert_frequency (max rel to layer max)                      PASS    1.13e-07
+hope: all layers present                                                                         PASS    48 layers
+hope: finite                                                                                     PASS    
+hope: norm_prod_sums and coselect_counts symmetric                                               PASS    
+hope: diag(coselect_counts) == expert_frequency                                                  PASS    
+hope: total coselect diagonal == tokens x top_k                                                  PASS    
+hope: diag(norm_prod_sums)/diag(counts) == gate_norm_square_sums/frequency                       PASS    max rel err=2.41e-15
+hope: gate_norm_sums/frequency == REAP weighted_ean_sum/frequency (rel < 0.01)                   PASS    max rel err=4.68e-03
+top-10% (51) experts route share in [0.2,0.5] (collapsed would be 0.64-0.86)                     PASS    min/mean/max over layers=0.226/0.389/0.500; 0 layers outside [0.2,0.5]
+REAP Spearman vs fixed reference (report only)                                                   PASS    smoke100_fixed: mean=0.984 min=0.929 max=0.998 over 48 layers
+lambda=1 reproduces REAP prune set @25%                                                          PASS    
+lambda=1 reproduces REAP prune set @50%                                                          PASS    
+every prune set keeps exactly 384 (25%) / 256 (50%) experts per layer                            PASS    29 score variants x 2 ratios x 48 layers
+all required methods built (FREQ EAN MAN REAP RSEP-sel RSEP-rank)                                PASS    29 variants; HOPE skipped by request
+existing build_qwen38_eval_states/build_seap_states reproduce RSEP-sel (x first multiplier)      PASS    
+build_seap_states reproduces RSEP-rank from stability_score_delta_<d> keys                       PASS    
+
+Prune-set build (mean per-layer Jaccard of the removed set vs REAP):
+ ratio  kept  variant                                  jaccard_vs_REAP
+  0.25   384  FREQ                                     0.359
+  0.25   384  EAN                                      0.397
+  0.25   384  MAN                                      0.649
+  0.25   384  REAP                                     1.000
+  0.25   384  RSEP-sel x1 l=0.25                       0.669
+  0.25   384  RSEP-sel x2 l=0.25                       0.653
+  0.25   384  RSEP-rank x1 d=1 l=0.25                  0.656
+  0.25   384  RSEP-rank x1 d=2 l=0.25                  0.650
+  0.25   384  RSEP-rank x1 d=4 l=0.25                  0.642
+  0.25   384  RSEP-rank x2 d=1 l=0.25                  0.659
+  0.25   384  RSEP-rank x2 d=2 l=0.25                  0.653
+  0.25   384  RSEP-rank x2 d=4 l=0.25                  0.644
+  0.25   384  RSEP-sel x1 l=0.5                        0.705
+  0.25   384  RSEP-sel x2 l=0.5                        0.700
+  0.25   384  RSEP-rank x1 d=1 l=0.5                   0.708
+  0.25   384  RSEP-rank x1 d=2 l=0.5                   0.697
+  0.25   384  RSEP-rank x1 d=4 l=0.5                   0.684
+  0.25   384  RSEP-rank x2 d=1 l=0.5                   0.718
+  0.25   384  RSEP-rank x2 d=2 l=0.5                   0.706
+  0.25   384  RSEP-rank x2 d=4 l=0.5                   0.689
+  0.25   384  RSEP-sel x1 l=0.75                       0.777
+  0.25   384  RSEP-sel x2 l=0.75                       0.771
+  0.25   384  RSEP-rank x1 d=1 l=0.75                  0.795
+  0.25   384  RSEP-rank x1 d=2 l=0.75                  0.777
+  0.25   384  RSEP-rank x1 d=4 l=0.75                  0.762
+  0.25   384  RSEP-rank x2 d=1 l=0.75                  0.811
+  0.25   384  RSEP-rank x2 d=2 l=0.75                  0.793
+  0.25   384  RSEP-rank x2 d=4 l=0.75                  0.769
+  0.25   384  stab-sel x1 (l=0)                        0.642
+  0.50   256  FREQ                                     0.586
+  0.50   256  EAN                                      0.631
+  0.50   256  MAN                                      0.722
+  0.50   256  REAP                                     1.000
+  0.50   256  RSEP-sel x1 l=0.25                       0.795
+  0.50   256  RSEP-sel x2 l=0.25                       0.789
+  0.50   256  RSEP-rank x1 d=1 l=0.25                  0.786
+  0.50   256  RSEP-rank x1 d=2 l=0.25                  0.772
+  0.50   256  RSEP-rank x1 d=4 l=0.25                  0.756
+  0.50   256  RSEP-rank x2 d=1 l=0.25                  0.795
+  0.50   256  RSEP-rank x2 d=2 l=0.25                  0.783
+  0.50   256  RSEP-rank x2 d=4 l=0.25                  0.766
+  0.50   256  RSEP-sel x1 l=0.5                        0.838
+  0.50   256  RSEP-sel x2 l=0.5                        0.831
+  0.50   256  RSEP-rank x1 d=1 l=0.5                   0.836
+  0.50   256  RSEP-rank x1 d=2 l=0.5                   0.825
+  0.50   256  RSEP-rank x1 d=4 l=0.5                   0.810
+  0.50   256  RSEP-rank x2 d=1 l=0.5                   0.847
+  0.50   256  RSEP-rank x2 d=2 l=0.5                   0.834
+  0.50   256  RSEP-rank x2 d=4 l=0.5                   0.816
+  0.50   256  RSEP-sel x1 l=0.75                       0.895
+  0.50   256  RSEP-sel x2 l=0.75                       0.889
+  0.50   256  RSEP-rank x1 d=1 l=0.75                  0.897
+  0.50   256  RSEP-rank x1 d=2 l=0.75                  0.887
+  0.50   256  RSEP-rank x1 d=4 l=0.75                  0.880
+  0.50   256  RSEP-rank x2 d=1 l=0.75                  0.907
+  0.50   256  RSEP-rank x2 d=2 l=0.75                  0.894
+  0.50   256  RSEP-rank x2 d=4 l=0.75                  0.883
+  0.50   256  stab-sel x1 (l=0)                        0.762
+
+47 PASS, 0 WARN, 0 FAIL
