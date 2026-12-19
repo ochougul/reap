@@ -15,11 +15,16 @@ def main() -> None:
     parser.add_argument("calibration_state", type=pathlib.Path)
     parser.add_argument("router_accumulators", type=pathlib.Path)
     parser.add_argument("output_dir", type=pathlib.Path)
+    parser.add_argument(
+        "--variance-index", type=int, default=0,
+        help="index into the router accumulators' variance-multiplier axis "
+        "(0 = multiplier 1.0 for the campaign; 1 = 2.0 with 1.0,2.0 capture)",
+    )
     args = parser.parse_args()
 
     state = torch.load(args.calibration_state, map_location="cpu", weights_only=False)
     arrays = np.load(args.router_accumulators)
-    variance_index = 0  # handoff contains one perturbation: variance multiplier 1.0
+    variance_index = args.variance_index
     lost = torch.from_numpy(arrays["selection_lost_count"][variance_index]).long()
     selected = torch.from_numpy(arrays["original_selected_count"]).long()
 
@@ -49,7 +54,6 @@ def main() -> None:
         "reap_formula": "stored calibration_state[layer]['reap']",
         "stability_formula": "1 - selection_lost_count / original_selected_count",
         "variance_index": variance_index,
-        "variance_multiplier": 1.0,
         "note": "Selection-retention stability from the Qwen3.8 handoff; not paper rank stability.",
     }
     (args.output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")

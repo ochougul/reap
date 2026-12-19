@@ -1,0 +1,12 @@
+{
+  "method": "rsep_0.25",
+  "source": "artifacts/qwen3.8_flash_next_calibration_v2/output",
+  "materialize_with": "--method seap",
+  "score_key": "seap_score",
+  "rsep_definition": {
+    "stability": "rank_displacement",
+    "variance_multiplier": 2.0,
+    "delta": 2.0
+  },
+  "state_sha256": "0d588ced3405a879131f5eecbffc92540f95fb14d7ac6f0cc3dd445ee92d0010"
+}

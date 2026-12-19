@@ -179,3 +179,130 @@ class SeapCollector:
         np.savez_compressed(self.output_dir / "seap_accumulators.npz", **arrays)
         payload = {"deltas": list(self.deltas), "seed": self.seed, **(metadata or {})}
         (self.output_dir / "metadata.json").write_text(json.dumps(payload, indent=2) + "\n")
+
+
+DISPLACEMENT_HIST_BINS = 64
+
+
+class RankDisplacementCollector:
+    """Streaming rank-displacement stability (``seap_score.md``) accumulators.
+
+    For every originally selected expert ``i`` of every valid token and for
+    every perturbation strength ``m``::
+
+        x = |perturbed_rank - original_rank|          (exact, 1-based, all experts)
+        stability_sum[m, d, i] += exp(-max(0, x - delta_d))
+        original_selected_count[i] += 1
+
+    The original rank of the ``j``-th selected expert is ``j + 1`` because the
+    router's ``topk`` returns its selections sorted.  Perturbed ranks come from
+    :func:`reap.router_stability.rank_of_selected` and use the same noise that the
+    selection-loss collector sees.  A per-expert histogram of ``x`` (clipped at
+    ``DISPLACEMENT_HIST_BINS``) is also kept so any other delta can be derived
+    offline: ``sum_x hist[m, i, x] * exp(-max(0, x - delta))``.
+
+    Accumulators live on the device of the layer's tensors (no per-call host
+    sync); ``state_dict`` moves them to CPU for checkpoints.
+    """
+
+    def __init__(self, variance_multipliers, deltas=(1.0, 2.0, 4.0)):
+        self.variance_multipliers = tuple(float(v) for v in variance_multipliers)
+        self.deltas = tuple(float(d) for d in deltas)
+        self.stability_sum: dict[int, torch.Tensor] = {}
+        self.original_selected_count: dict[int, torch.Tensor] = {}
+        self.displacement_hist: dict[int, torch.Tensor] = {}
+        # [M, N]: tokens where the originally selected expert is still inside the
+        # perturbed top-k (perturbed rank <= k).  Equals original_selected_count
+        # minus the selection-loss collector's selection_lost_count, which makes
+        # the two collectors cross-checkable.
+        self.topk_retained_count: dict[int, torch.Tensor] = {}
+
+    def _ensure(self, layer: int, num_experts: int, device) -> None:
+        if layer in self.stability_sum:
+            if self.stability_sum[layer].device != torch.device(device):
+                # Resumed accumulators are loaded on CPU; move to the layer's device.
+                for store in (
+                    self.stability_sum, self.original_selected_count,
+                    self.displacement_hist, self.topk_retained_count,
+                ):
+                    store[layer] = store[layer].to(device)
+            return
+        shape = (len(self.variance_multipliers), len(self.deltas), num_experts)
+        self.stability_sum[layer] = torch.zeros(shape, dtype=torch.float64, device=device)
+        self.original_selected_count[layer] = torch.zeros(
+            num_experts, dtype=torch.long, device=device
+        )
+        self.displacement_hist[layer] = torch.zeros(
+            (len(self.variance_multipliers), num_experts, DISPLACEMENT_HIST_BINS + 1),
+            dtype=torch.long,
+            device=device,
+        )
+        self.topk_retained_count[layer] = torch.zeros(
+            (len(self.variance_multipliers), num_experts), dtype=torch.long, device=device
+        )
+
+    def observe(
+        self,
+        layer: int,
+        original_selected: torch.Tensor,
+        perturbed_ranks: torch.Tensor,
+        num_experts: int,
+    ) -> None:
+        """``original_selected`` [T, k]; ``perturbed_ranks`` [M, T, k]."""
+        if perturbed_ranks.shape[0] != len(self.variance_multipliers):
+            raise ValueError("perturbed_ranks has the wrong number of conditions")
+        device = original_selected.device
+        self._ensure(layer, num_experts, device)
+        top_k = original_selected.shape[-1]
+        original_ranks = torch.arange(1, top_k + 1, device=device).view(1, 1, top_k)
+        displacement = (perturbed_ranks - original_ranks).abs()  # [M, T, k]
+        deltas = torch.tensor(self.deltas, dtype=torch.float64, device=device)
+        contribution = torch.exp(
+            -torch.clamp(
+                displacement.double().unsqueeze(1) - deltas.view(1, -1, 1, 1), min=0
+            )
+        )  # [M, D, T, k]
+        flat = original_selected.reshape(-1)
+        m, d = contribution.shape[:2]
+        self.stability_sum[layer].index_add_(2, flat, contribution.reshape(m, d, -1))
+        self.original_selected_count[layer] += torch.bincount(flat, minlength=num_experts)
+        retained = (perturbed_ranks <= top_k).long()
+        self.topk_retained_count[layer].index_add_(1, flat, retained.reshape(m, -1))
+        bins = DISPLACEMENT_HIST_BINS + 1
+        keys = flat.unsqueeze(0) * bins + displacement.reshape(m, -1).clamp(
+            max=DISPLACEMENT_HIST_BINS
+        )
+        for index in range(m):
+            self.displacement_hist[layer][index] += torch.bincount(
+                keys[index], minlength=num_experts * bins
+            ).view(num_experts, bins)
+
+    def state_dict(self) -> dict[str, Any]:
+        return {
+            "variance_multipliers": list(self.variance_multipliers),
+            "deltas": list(self.deltas),
+            "stability_sum": {k: v.cpu() for k, v in self.stability_sum.items()},
+            "original_selected_count": {
+                k: v.cpu() for k, v in self.original_selected_count.items()
+            },
+            "displacement_hist": {k: v.cpu() for k, v in self.displacement_hist.items()},
+            "topk_retained_count": {
+                k: v.cpu() for k, v in self.topk_retained_count.items()
+            },
+        }
+
+    def load_state_dict(self, payload: dict[str, Any], device="cpu") -> None:
+        if tuple(payload["variance_multipliers"]) != self.variance_multipliers or tuple(
+            payload["deltas"]
+        ) != self.deltas:
+            raise ValueError("Rank-displacement checkpoint settings do not match this run")
+        self.stability_sum = {k: v.to(device) for k, v in payload["stability_sum"].items()}
+        self.original_selected_count = {
+            k: v.to(device) for k, v in payload["original_selected_count"].items()
+        }
+        self.displacement_hist = {
+            k: v.to(device) for k, v in payload["displacement_hist"].items()
+        }
+        self.topk_retained_count = {
+            k: v.to(device) for k, v in payload["topk_retained_count"].items()
+        }

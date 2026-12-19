@@ -248,6 +248,7 @@ def update_pruning_state_from_routed_outputs(
     num_experts: int,
     renormalize_router_weights: bool = False,
     accumulate_routing_stats: bool = True,
+    extras_hook=None,
 ) -> None:
     """Accumulate metrics from the model's already-computed routed outputs.
 
@@ -276,6 +277,7 @@ def update_pruning_state_from_routed_outputs(
         ).cpu()
 
     routing_weights = F.softmax(router_logits, dim=1, dtype=torch.float).to(device)
+    raw_probabilities = routing_weights
     if renormalize_router_weights and selected_experts.numel() > 0:
         topk_weights = torch.gather(routing_weights, 1, selected_experts)
         routing_weights = routing_weights / topk_weights.sum(dim=-1, keepdim=True)
@@ -322,3 +324,17 @@ def update_pruning_state_from_routed_outputs(
     layer_state["weighted_ean_sum"] += weighted_ean_sum.cpu()
     layer_state["reap"].update(reap.cpu(), metric_frequency.cpu())
     layer_state["weighted_expert_frequency_sum"] += weighted_frequency.cpu()
+
+    if extras_hook is not None:
+        # Share this function's norms / gate weights / probabilities so the
+        # extra statistics see exactly what REAP saw.
+        extras_hook(
+            expert_ids=expert_ids,
+            expert_outputs=expert_outputs,
+            token_indices=token_indices,
+            norms=norms,
+            weights=weights,
+            probs=raw_probabilities,
+            router_logits=router_logits,
+            selected_experts=selected_experts,
+        )

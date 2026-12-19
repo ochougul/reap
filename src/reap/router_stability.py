@@ -21,6 +21,10 @@ class RouterObservation:
     perturbed_scores: torch.Tensor
     original_selected: torch.Tensor
     perturbed_selected: torch.Tensor
+    # Exact one-based rank, among all experts, of each *originally selected*
+    # expert under each perturbation: [conditions, tokens, top_k].  The rank of
+    # original_selected[:, j] under the unperturbed router is j + 1.
+    perturbed_selected_ranks: torch.Tensor | None = None
 
 
 def _grouped_router_route(router: torch.nn.Module, hidden_states: torch.Tensor) -> tuple[torch.Tensor, ...]:
@@ -104,6 +108,50 @@ def _route_once(router: torch.nn.Module, hidden_states: torch.Tensor, top_k: int
     return logits, scores, top12_ids, top12_values, selected_ids, selected_weights
 
 
+def rank_of_selected(
+    ranking_values: torch.Tensor,
+    selected: torch.Tensor,
+    *,
+    chunk_tokens: int = 8192,
+) -> torch.Tensor:
+    """Exact one-based rank (1 = best) of ``selected`` experts among all experts.
+
+    ``rank_i = 1 + #{j: v_j > v_i} + #{j < i: v_j == v_i}``, i.e. the position
+    in a stable descending sort (ties resolved by the lower expert id first).
+    Non-finite values (ineligible experts, ``-inf``) get the sentinel rank
+    ``num_experts + 1``.  Cost is O(tokens * top_k * experts) without sorting
+    the full expert axis, and it is evaluated in token chunks to bound memory.
+    """
+    num_experts = ranking_values.shape[-1]
+    ids = torch.arange(num_experts, device=ranking_values.device)
+    out = torch.empty_like(selected, dtype=torch.long)
+    for start in range(0, ranking_values.shape[0], chunk_tokens):
+        values = ranking_values[start : start + chunk_tokens]
+        sel = selected[start : start + chunk_tokens]
+        sel_values = values.gather(1, sel)
+        others = values.unsqueeze(1)
+        mine = sel_values.unsqueeze(2)
+        rank = (others > mine).sum(-1) + 1
+        rank += ((others == mine) & (ids < sel.unsqueeze(2))).sum(-1)
+        out[start : start + chunk_tokens] = torch.where(
+            torch.isfinite(sel_values), rank, num_experts + 1
+        )
+    return out
+
+
+def _full_ranking_values(
+    router: torch.nn.Module, hidden_states: torch.Tensor, logits: torch.Tensor
+) -> torch.Tensor:
+    """Values the model's ``topk`` ranks experts by (same as ``_route_once``)."""
+    if hasattr(router, "e_score_correction_bias") and (
+        hasattr(router, "n_group") or hasattr(router, "num_group")
+    ):
+        return _grouped_router_route(router, hidden_states)[2]
+    # Qwen4Exp: topk over softmax(logits, dtype=float32).  Softmax is monotone
+    # but ties can differ after float32 rounding, so rank the probabilities.
+    return torch.softmax(logits.float(), dim=-1)
+
+
 def collect_router_observation(
     router: torch.nn.Module,
     hidden_states: torch.Tensor,
@@ -112,6 +160,7 @@ def collect_router_observation(
     top_k: int,
     boundary: int,
     original_route: tuple[torch.Tensor, ...] | None = None,
+    compute_ranks: bool = False,
 ) -> RouterObservation:
     """Collect one original and perturbed router observations.
 
@@ -122,6 +171,7 @@ def collect_router_observation(
     hidden_states = hidden_states.reshape(-1, hidden_states.shape[-1])
     original = original_route or _route_once(router, hidden_states, top_k, boundary)
     perturbed_outputs = []
+    perturbed_ranks = []
     input_var = hidden_states.float().var(dim=-1, unbiased=False, keepdim=True)
     for multiplier in variance_multipliers:
         noise = torch.randn(
@@ -130,9 +180,12 @@ def collect_router_observation(
             dtype=torch.float32,
             generator=generator,
         ) * torch.sqrt(input_var.clamp_min(torch.finfo(torch.float32).eps) * multiplier)
-        perturbed_outputs.append(
-            _route_once(router, hidden_states + noise.to(hidden_states.dtype), top_k, boundary)
-        )
+        perturbed_hidden = hidden_states + noise.to(hidden_states.dtype)
+        perturbed_outputs.append(_route_once(router, perturbed_hidden, top_k, boundary))
+        if compute_ranks:
+            # Same noise draw as the selection-loss statistics above.
+            ranking = _full_ranking_values(router, perturbed_hidden, perturbed_outputs[-1][0])
+            perturbed_ranks.append(rank_of_selected(ranking, original[4]))
 
     return RouterObservation(
         top12_ids=torch.stack([original[2]] + [item[2] for item in perturbed_outputs]),
@@ -146,6 +199,7 @@ def collect_router_observation(
         perturbed_scores=torch.stack([item[1] for item in perturbed_outputs]),
         original_selected=original[4],
         perturbed_selected=torch.stack([item[4] for item in perturbed_outputs]),
+        perturbed_selected_ranks=torch.stack(perturbed_ranks) if compute_ranks else None,
     )
 
 
@@ -231,6 +285,10 @@ class RouterStabilityCollector:
                     perturbed_scores=observation.perturbed_scores[:, :accepted],
                     original_selected=observation.original_selected[:accepted],
                     perturbed_selected=observation.perturbed_selected[:, :accepted],
+                    perturbed_selected_ranks=(
+                        None if observation.perturbed_selected_ranks is None
+                        else observation.perturbed_selected_ranks[:, :accepted]
+                    ),
                 )
                 tokens = accepted
         elif batch_id not in self._batch_token_counts:

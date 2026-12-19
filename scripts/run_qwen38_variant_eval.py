@@ -40,6 +40,8 @@ def now() -> str:
 
 
 def render_campaign_report() -> None:
+    if os.environ.get("QWEN38_SKIP_CAMPAIGN_REPORT") == "1":
+        return
     subprocess.run(
         [
             str(ROOT / ".venv" / "calib" / "bin" / "python"),

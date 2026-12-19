@@ -31,6 +31,8 @@ from reap.pruning_metrics import (
     initialize_pruning_state,
     update_pruning_state_from_routed_outputs,
 )
+from reap.capture_extras import CaptureExtras, compact_valid_routes
+from reap.seap import RankDisplacementCollector
 from reap.router_stability import (
     RouterStabilityCollector,
     _route_once,
@@ -345,6 +347,23 @@ VARIANCE_MULTIPLIERS = tuple(
     for value in os.environ.get("QWEN4_VARIANCE_MULTIPLIERS", "1.0").split(",")
     if value.strip()
 )
+def _flag(name: str, default: str = "1") -> bool:
+    return os.environ.get(name, default).lower() in {"1", "true", "yes"}
+
+
+# Extra single-pass captures.  Disable all three (and use one variance
+# multiplier) to reproduce the previous, lighter capture for timing baselines.
+RANK_STABILITY = _flag("QWEN4_RANK_STABILITY")
+RANK_DELTAS = tuple(
+    float(v) for v in os.environ.get("QWEN4_RANK_DELTAS", "1,2,4").split(",") if v.strip()
+)
+MERGE_STATS = _flag("QWEN4_MERGE_STATS")
+PER_EXAMPLE_STATS = _flag("QWEN4_PER_EXAMPLE_STATS")
+# Smoke runs: with LIMIT_SAMPLES the head of the dataset is taken before the
+# length sort, which would exclude the longest rows.  QWEN4_LIMIT_LONGEST=n keeps
+# the n longest rows of the full prepared set and fills the rest from the head.
+LIMIT_LONGEST = int(os.environ.get("QWEN4_LIMIT_LONGEST", "0"))
+_SELECTED_TOTAL = {"value": None}
 if not VARIANCE_MULTIPLIERS:
     raise ValueError("QWEN4_VARIANCE_MULTIPLIERS must contain at least one value")
 if FORWARD_BATCH_SIZE < 1:
@@ -572,6 +591,37 @@ def _all_reduce_ep_state(state: dict[int, dict], dist, rank: int) -> None:
             tracker.mean_compensation = torch.zeros_like(tracker.mean)
 
 
+def _select_prepared_examples(examples: list) -> list[tuple[int, torch.Tensor]]:
+    """Apply LIMIT, then the length sort, then the resume offset.
+
+    The resume offset must be applied *after* the sort: checkpoints count
+    examples in processed (sorted) order.  Every example keeps its index in the
+    prepared file so per-example statistics can be joined back to the data.
+    """
+    indexed = list(enumerate(examples))
+    if LIMIT_SAMPLES is not None:
+        if not 1 <= LIMIT_SAMPLES <= len(indexed):
+            raise RuntimeError(
+                f"QWEN4_LIMIT_SAMPLES must be in [1, {len(indexed)}], got {LIMIT_SAMPLES}"
+            )
+        if LIMIT_LONGEST:
+            if not 0 < LIMIT_LONGEST <= LIMIT_SAMPLES:
+                raise RuntimeError("QWEN4_LIMIT_LONGEST must be in [1, LIMIT_SAMPLES]")
+            longest = sorted(indexed, key=lambda e: (-int(e[1].numel()), e[0]))[:LIMIT_LONGEST]
+            taken = {index for index, _ in longest}
+            head = [e for e in indexed if e[0] not in taken][: LIMIT_SAMPLES - LIMIT_LONGEST]
+            indexed = sorted(longest + head, key=lambda e: e[0])
+        else:
+            indexed = indexed[:LIMIT_SAMPLES]
+    if SORT_BY_LENGTH:
+        indexed = sorted(indexed, key=lambda e: (-int(e[1].numel()), e[0]))
+    _SELECTED_TOTAL["value"] = len(indexed)
+    if RESUME_CHECKPOINT:
+        saved = torch.load(RESUME_CHECKPOINT, map_location="cpu", weights_only=False)
+        indexed = indexed[int(saved["processed_packed_sequences"]):]
+    return indexed
+
+
 def _load_batches(tokenizer) -> list[dict[str, torch.Tensor]]:
     if CALIBRATION_DATA:
         examples = torch.load(CALIBRATION_DATA, map_location="cpu", weights_only=False)
@@ -580,28 +630,17 @@ def _load_batches(tokenizer) -> list[dict[str, torch.Tensor]]:
                 f"Prepared calibration data has {len(examples)} examples; "
                 f"QWEN4_MAX_SAMPLES={MAX_SAMPLES}"
             )
-        if LIMIT_SAMPLES is not None:
-            if not 1 <= LIMIT_SAMPLES <= len(examples):
-                raise RuntimeError(
-                    f"QWEN4_LIMIT_SAMPLES must be in [1, {len(examples)}], "
-                    f"got {LIMIT_SAMPLES}"
-                )
-            examples = examples[:LIMIT_SAMPLES]
-        if RESUME_CHECKPOINT:
-            saved = torch.load(RESUME_CHECKPOINT, map_location="cpu", weights_only=False)
-            processed = int(saved["processed_packed_sequences"])
-            examples = examples[processed:]
-        if SORT_BY_LENGTH:
-            examples = sorted(examples, key=lambda tokens: int(tokens.numel()), reverse=True)
+        examples = _select_prepared_examples(examples)
         batches = []
         pad_token_id = tokenizer.pad_token_id or 0
         groups = []
         group = []
-        for tokens in examples:
+        for example in examples:
+            tokens = example[1]
             proposed_size = len(group) + 1
             proposed_length = max(
                 int(tokens.numel()),
-                int(group[0].numel()) if group else 0,
+                int(group[0][1].numel()) if group else 0,
             )
             if group and (
                 proposed_size > BATCH_SIZE
@@ -612,20 +651,24 @@ def _load_batches(tokenizer) -> list[dict[str, torch.Tensor]]:
             ):
                 groups.append(group)
                 group = []
-            group.append(tokens)
+            group.append(example)
         if group:
             groups.append(group)
         for group in groups:
-            max_length = max(int(tokens.numel()) for tokens in group)
+            max_length = max(int(tokens.numel()) for _, tokens in group)
             input_ids = torch.full(
                 (len(group), max_length), pad_token_id, dtype=torch.long
             )
             attention_mask = torch.zeros_like(input_ids)
-            for row, tokens in enumerate(group):
+            for row, (_, tokens) in enumerate(group):
                 length = int(tokens.numel())
                 input_ids[row, :length] = tokens
                 attention_mask[row, :length] = 1
-            batches.append({"input_ids": input_ids, "attention_mask": attention_mask})
+            batches.append({
+                "input_ids": input_ids,
+                "attention_mask": attention_mask,
+                "example_ids": torch.tensor([index for index, _ in group], dtype=torch.long),
+            })
         return batches
     data = load_category_batches(
         dataset_name=DATASET_NAME,
@@ -664,8 +707,10 @@ def _load_batches(tokenizer) -> list[dict[str, torch.Tensor]]:
 def _load_resume_state(
     checkpoint_path: pathlib.Path,
     stability: RouterStabilityCollector,
+    rank: RankDisplacementCollector | None = None,
+    extras: CaptureExtras | None = None,
 ) -> tuple[dict, int, int, float]:
-    """Restore the metric snapshot paired with a router accumulator snapshot."""
+    """Restore the metric snapshot paired with its accumulator snapshots."""
     saved = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     processed = int(saved["processed_packed_sequences"])
     router_path = checkpoint_path.with_name(
@@ -679,6 +724,19 @@ def _load_resume_state(
     stability.num_layers = int(first.shape[-2])
     stability.num_experts = int(first.shape[-1])
     stability.total_tokens = int(saved["total_tokens"])
+    if rank is not None:
+        if "rank_displacement" not in saved:
+            raise RuntimeError("Resume checkpoint has no rank-displacement state")
+        rank.load_state_dict(saved["rank_displacement"])
+    if extras is not None:
+        extras_path = checkpoint_path.with_name(
+            f"capture_extras_checkpoint_{processed:09d}.pt"
+        )
+        extras.load_state_dict(torch.load(extras_path, map_location="cpu", weights_only=False))
+    if "router_noise_generator_state" in saved:
+        # Continue the exact perturbation stream; otherwise the stochastic
+        # stability sums of a resumed run would not match an uninterrupted run.
+        stability.generator.set_state(saved["router_noise_generator_state"])
     return (
         saved["state"],
         processed,
@@ -694,21 +752,33 @@ def _save_calibration_checkpoint(
     processed_sequences: int,
     total_tokens: int,
     calibration_seconds: float,
+    rank: RankDisplacementCollector | None = None,
+    extras: CaptureExtras | None = None,
 ) -> None:
-    """Write a resumable CPU metric snapshot during long calibration runs."""
+    """Write a resumable CPU metric snapshot during long calibration runs.
+
+    The main ``.pt`` is the resume pointer and is written last (atomically), so
+    a kill during the snapshot never leaves a pointer to half-written siblings.
+    """
     checkpoint = output_dir / f"calibration_state_checkpoint_{processed_sequences:09d}.pt"
-    torch.save(
-        {
-            "state": state,
-            "processed_packed_sequences": processed_sequences,
-            "total_tokens": total_tokens,
-            "calibration_seconds": calibration_seconds,
-        },
-        checkpoint,
-    )
     stability.save_accumulators(
         output_dir / f"router_stability_checkpoint_{processed_sequences:09d}.npz"
     )
+    if extras is not None:
+        extras_path = output_dir / f"capture_extras_checkpoint_{processed_sequences:09d}.pt"
+        torch.save(extras.state_dict(), extras_path.with_suffix(".pt.tmp"))
+        extras_path.with_suffix(".pt.tmp").replace(extras_path)
+    payload = {
+        "state": state,
+        "processed_packed_sequences": processed_sequences,
+        "total_tokens": total_tokens,
+        "calibration_seconds": calibration_seconds,
+        "router_noise_generator_state": stability.generator.get_state(),
+    }
+    if rank is not None:
+        payload["rank_displacement"] = rank.state_dict()
+    torch.save(payload, checkpoint.with_suffix(".pt.tmp"))
+    checkpoint.with_suffix(".pt.tmp").replace(checkpoint)
     print(
         f"Saved calibration checkpoint: {checkpoint} "
         f"(packed_sequences={processed_sequences}, tokens={total_tokens})",
@@ -798,19 +868,33 @@ def main() -> None:
         top_k=int(text_config.num_experts_per_tok),
         save_events=SAVE_ROUTING_EVENTS,
     )
+    if ep_enabled and (RANK_STABILITY or MERGE_STATS or PER_EXAMPLE_STATS):
+        raise RuntimeError(
+            "Rank-displacement / merge / per-example capture is single-process only; "
+            "set QWEN4_RANK_STABILITY=0 QWEN4_MERGE_STATS=0 QWEN4_PER_EXAMPLE_STATS=0 for EP"
+        )
+    if RANK_STABILITY and ROUTER_MAX_TOKENS is not None:
+        raise RuntimeError("QWEN4_ROUTER_MAX_TOKENS is not supported with rank-displacement capture")
+    rank_collector = (
+        RankDisplacementCollector(VARIANCE_MULTIPLIERS, RANK_DELTAS) if RANK_STABILITY else None
+    )
+    extras = (
+        CaptureExtras(
+            MAX_SAMPLES, merge_outputs=MERGE_STATS, per_example=PER_EXAMPLE_STATS
+        )
+        if (MERGE_STATS or PER_EXAMPLE_STATS) else None
+    )
     state: dict[int, dict] = {}
     resumed_examples = resumed_tokens = 0
     resumed_seconds = 0.0
     if RESUME_CHECKPOINT:
         state, resumed_examples, resumed_tokens, resumed_seconds = _load_resume_state(
-            pathlib.Path(RESUME_CHECKPOINT), stability
+            pathlib.Path(RESUME_CHECKPOINT), stability, rank_collector, extras
         )
-        # Existing checkpoints did not persist generator state. Restarting the
-        # seeded perturbation stream is deterministic and remains unbiased.
         print(
             f"Resuming calibration from {RESUME_CHECKPOINT}: "
             f"examples={resumed_examples}, tokens={resumed_tokens}, "
-            "router_noise_rng=seed_restart",
+            "router_noise_rng=restored_from_checkpoint",
             flush=True,
         )
     current = {"mask": None, "routes": {}}
@@ -842,8 +926,14 @@ def main() -> None:
                 router, hidden, stability.variance_multipliers, stability.generator,
                 top_k=top_k, boundary=stability.boundary,
                 original_route=original_route,
+                compute_ranks=rank_collector is not None,
             )
             stability.observe(layer, current["batch"], observation)
+            if rank_collector is not None:
+                rank_collector.observe(
+                    layer, observation.original_selected,
+                    observation.perturbed_selected_ranks, num_experts,
+                )
 
             if layer not in state:
                 state[layer] = initialize_pruning_state(num_experts, device="cpu")
@@ -889,13 +979,19 @@ def main() -> None:
                     "Observer route/token layout mismatch; this EP dispatcher "
                     "does not expose an alignable callback route"
                 )
-            original_token = perm.reshape(-1) // num_top_k
-            keep = valid[original_token] & (expert_ids.reshape(-1) < num_experts)
+            keep, token_indices, valid_token_ids, _ = compact_valid_routes(
+                valid, expert_ids, perm, num_top_k, num_experts
+            )
             if not keep.any():
                 return
-            valid_token_ids = torch.nonzero(valid, as_tuple=False).reshape(-1)
-            compact = torch.full((valid.numel(),), -1, device=selected.device, dtype=torch.long)
-            compact[valid_token_ids] = torch.arange(valid_token_ids.numel(), device=selected.device)
+            extras_hook = None
+            if extras is not None:
+                example_ids = current.get("example_ids")
+                token_rows = valid_token_ids // current["seq_len"]
+                extras_hook = lambda **kw: extras.observe(  # noqa: E731
+                    layer, num_experts=num_experts,
+                    example_ids=example_ids, token_rows=token_rows, **kw,
+                )
             if layer not in state:
                 state[layer] = initialize_pruning_state(num_experts, device="cpu")
                 state[layer]["moe_residual_contribution_sum"] = torch.zeros((), dtype=torch.float64)
@@ -904,12 +1000,13 @@ def main() -> None:
                 state[layer],
                 expert_ids=expert_ids.reshape(-1)[keep],
                 expert_outputs=expert_outputs[keep],
-                token_indices=compact[original_token[keep]],
+                token_indices=token_indices,
                 selected_experts=selected[valid],
                 router_logits=logits[valid],
                 num_experts=num_experts,
                 renormalize_router_weights=True,
                 accumulate_routing_stats=not ep_enabled or rank == 0,
+                extras_hook=extras_hook,
             )
 
         return callback
@@ -940,10 +1037,11 @@ def main() -> None:
     calibration_started = time.perf_counter()
     if resumed_examples:
         remaining_examples = sum(int(batch["input_ids"].shape[0]) for batch in batches)
-        if remaining_examples != MAX_SAMPLES - resumed_examples:
+        expected_total = _SELECTED_TOTAL["value"] or MAX_SAMPLES
+        if remaining_examples != expected_total - resumed_examples:
             raise RuntimeError(
                 f"Resume data has {remaining_examples} remaining examples; expected "
-                f"{MAX_SAMPLES - resumed_examples}"
+                f"{expected_total - resumed_examples}"
             )
     total_examples, total_tokens = resumed_examples, resumed_tokens
     next_checkpoint = (
@@ -956,10 +1054,16 @@ def main() -> None:
         unit="batch",
         disable=ep_enabled and rank != 0,
     )
+    batch_records: list[dict] = []
+    max_sequence_length = 0
+    for device_index in range(torch.cuda.device_count()):
+        torch.cuda.reset_peak_memory_stats(device_index)
     try:
         with torch.inference_mode():
             for batch_id, batch in enumerate(progress):
+                batch_started = time.perf_counter()
                 batch_size = int(batch["input_ids"].shape[0])
+                max_sequence_length = max(max_sequence_length, int(batch["input_ids"].shape[1]))
                 for offset in range(0, batch_size, FORWARD_BATCH_SIZE):
                     microbatch = {
                         key: value[offset : offset + FORWARD_BATCH_SIZE]
@@ -967,6 +1071,15 @@ def main() -> None:
                         else value
                         for key, value in batch.items()
                     }
+                    example_ids = microbatch.pop("example_ids", None)
+                    current["example_ids"] = example_ids
+                    current["seq_len"] = int(microbatch["input_ids"].shape[1])
+                    if extras is not None and example_ids is not None:
+                        row_mask = microbatch.get("attention_mask")
+                        extras.example_tokens[example_ids] += (
+                            row_mask.sum(1) if row_mask is not None
+                            else torch.full((example_ids.numel(),), current["seq_len"])
+                        ).long().cpu()
                     current["batch"] = (resumed_examples + batch_id) * 100000 + offset
                     current["mask"] = microbatch.get("attention_mask")
                     current["routes"].clear()
@@ -984,6 +1097,12 @@ def main() -> None:
                 batch_mask = batch.get("attention_mask")
                 total_tokens += int(batch_mask.sum()) if batch_mask is not None else int(batch["input_ids"].numel())
                 progress.set_postfix(examples=total_examples, tokens=total_tokens)
+                batch_records.append({
+                    "batch": batch_id,
+                    "rows": batch_size,
+                    "padded_length": int(batch["input_ids"].shape[1]),
+                    "seconds": time.perf_counter() - batch_started,
+                })
                 if next_checkpoint is not None and total_examples >= next_checkpoint:
                     _save_calibration_checkpoint(
                         state,
@@ -992,6 +1111,8 @@ def main() -> None:
                         total_examples,
                         total_tokens,
                         resumed_seconds + time.perf_counter() - calibration_started,
+                        rank_collector,
+                        extras,
                     )
                     next_checkpoint += CHECKPOINT_EVERY
     finally:
@@ -1022,6 +1143,16 @@ def main() -> None:
     calibration_seconds = resumed_seconds + time.perf_counter() - calibration_started
     if rank == 0:
         torch.save(state, output_dir / "calibration_state.pt")
+        if rank_collector is not None:
+            torch.save(
+                rank_collector.state_dict(), output_dir / "rank_displacement_state.pt"
+            )
+        if extras is not None:
+            torch.save(extras.state_dict(), output_dir / "capture_extras.pt")
+    peak_memory_gib = {
+        f"cuda:{index}": torch.cuda.max_memory_allocated(index) / 2**30
+        for index in range(torch.cuda.device_count())
+    }
     metadata = {
         "model_path": MODEL_PATH, "model_type": config.model_type,
         "dataset_name": DATASET_NAME, "split": DATASET_SPLIT,
@@ -1045,6 +1176,36 @@ def main() -> None:
         "model_max_length": MODEL_MAX_LENGTH, "seed": SEED,
         "experts_implementation": actual_experts_implementation,
         "variance_multipliers": list(VARIANCE_MULTIPLIERS),
+        "capture": {
+            "router_noise": "gaussian, std = sqrt(var(hidden over features) * multiplier); "
+                            "one shared torch cuda generator seeded with `seed`; both stability "
+                            "definitions use the same draws; generator state is checkpointed",
+            "selection_loss_stability": "router_stability/router_stability_accumulators.npz "
+                "(selection_lost_count etc., axis 0 = variance_multipliers)",
+            "rank_displacement": {
+                "enabled": RANK_STABILITY,
+                "file": "rank_displacement_state.pt",
+                "variance_multipliers": list(VARIANCE_MULTIPLIERS),
+                "deltas": list(RANK_DELTAS),
+                "definition": "stability_sum[m,d,i] = sum over tokens where i is originally selected of "
+                              "exp(-max(0, |rank_pert-rank_orig| - delta_d)); score = stability_sum / "
+                              "original_selected_count; ranks are exact 1-based ranks among all experts "
+                              "of softmax(router logits, float32), ties -> lower expert id first; "
+                              "original rank of j-th selected expert = j+1",
+                "histogram_bins": "displacement 0..63 and >=64 (last bin) per [m, expert]",
+            },
+            "capture_extras": {
+                "file": "capture_extras.pt",
+                "merge_outputs": MERGE_STATS,
+                "per_example": PER_EXAMPLE_STATS,
+                "gate_weight": "REAP's weight: softmax over all experts renormalised over the "
+                               "selected top-k (clamped at eps), as used by update_pruning_state_from_routed_outputs",
+            },
+            "limit_longest": LIMIT_LONGEST,
+        },
+        "max_sequence_length": max_sequence_length,
+        "peak_memory_allocated_gib": peak_memory_gib,
+        "batch_records": batch_records,
         "routing_events_saved": SAVE_ROUTING_EVENTS,
         "num_layers": expected_layers, "num_experts": int(text_config.num_experts),
         "calibration_seconds": calibration_seconds,
