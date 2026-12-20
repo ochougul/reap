@@ -2,6 +2,8 @@
 
 For the Qwen3.8-Flash-Next-FP8 checkpoint and code calibration population below, take **hidden-input variance multiplier 0.5 and rank tolerance δ=1** into a full calibration and pruning benchmark. This pilot measures how the clean router responds to noise. It did not evaluate any pruned checkpoints.
 
+The [follow-up refinement](ROUTER_STABILITY_QWEN38_REFINEMENT.md) found a small improvement in the quick selector objective at multiplier 0.475 and δ=1 on 240 new examples. The gain was below the prespecified practical threshold, so 0.5 remains a reasonable calibration setting.
+
 ## Protocol and provenance
 
 The CPU selector was used as merged from `origin/router-stability-4gpu` at `996e38ec6f3e838dff8e0a2e66dad2eb152a229f`, local merge `ed5e3246ba1a01d14798cbacaa24dbbf1e8e07db`. The capture adapter used the existing single-process grouped-mm FP8 loader on four H100s, with verified FP8 PLE embedding scaling on CPU. The pinned device runtime was PyTorch `2.13.0+cu130` and Transformers `5.17.0`. The checkpoint contains 48 router layers, 512 routed experts and top-10 routing. Native selection uses a bias-free linear gate followed by FP32 softmax and top-k. See the [selector method](ROUTER_STABILITY_SELECTOR.md) and the [frozen protocol](artifacts/qwen3.8_router_pilot_20261220/PROTOCOL.md).
