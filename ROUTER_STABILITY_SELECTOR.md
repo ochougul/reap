@@ -52,6 +52,33 @@ capture records checkpoint and packed input identity and times for loading,
 full resident PLE verification, and each pack. The selector records its own
 load and sweep times. Output paths must be new files in existing directories.
 
+For Qwen3.8-Flash-Next-FP8, use the adapter in the Qwen3.8 calibration
+environment with four visible GPUs. Pass the prepared `tokenized_examples.pt`
+and its `calibration_manifest.json`. The adapter assigns fit and holdout
+examples within sequence length strata before the model runs, then captures
+all 48 router layers. The first fit example also checks matched-noise CPU
+and native GPU replay on up to 32 saved rows per layer.
+
+```bash
+PYTHONPATH=src .venv/calib/bin/python scripts/capture_qwen38_router_pilot.py \
+  --inputs /path/to/tokenized_examples.pt \
+  --manifest /path/to/calibration_manifest.json \
+  --per-split 12 --split-seed 42 --tokens-per-pack 256 \
+  --output /tmp/qwen38-router-capture.pt
+```
+
+For `select`, pass the capture and the printed IDs with `--fit-pack-ids`
+and `--holdout-pack-ids` to preserve the prespecified split. The Qwen3.8
+capture records the difference between native clean top-k ordering and
+stable clean ranks. At score ties, the frozen RSEP accumulator uses the
+native top-k position for the clean rank, and the selector uses the
+stable rank across all experts. Both use stable ranks after perturbation.
+The frozen Qwen3.8 RSEP state contains displacement histograms for
+`m=1` and `m=2`. A proposal at another multiplier requires a new full
+calibration pass to produce its expert scores.
+See the [measured Qwen3.8 pilot](ROUTER_STABILITY_QWEN38_PILOT.md) for the
+selection results and replay checks.
+
 CPU selection requires PyTorch. It can also read a compatible `.pt` capture
 produced elsewhere. The format is a dictionary saved with `torch.save`:
 
